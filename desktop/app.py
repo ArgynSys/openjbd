@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from i18n import LANGUAGES, tr
 from jbd_ble import JbdBleManager
 
 DARK_STYLESHEET = """
@@ -318,6 +319,7 @@ class OpenJbdWindow(QMainWindow):
         self.setWindowTitle("OpenJBD — FOSS BMS Utility")
         self.resize(1160, 780)
         self.bms = JbdBleManager()
+        self.lang = "en"
         self.bridge = AsyncBridge()
         self.bridge.task_done.connect(self._on_task_done)
         self.bridge.task_error.connect(self._on_task_error)
@@ -342,7 +344,7 @@ class OpenJbdWindow(QMainWindow):
         self.bridge.stop()
         super().closeEvent(event)
 
-    def _make_card(self, title: str) -> tuple[QFrame, QVBoxLayout, QLabel, QLabel]:
+    def _make_card(self, title: str) -> tuple[QFrame, QVBoxLayout, QLabel, QLabel, QLabel]:
         card = QFrame()
         card.setObjectName("Card")
         lay = QVBoxLayout(card)
@@ -356,7 +358,7 @@ class OpenJbdWindow(QMainWindow):
         lay.addWidget(t)
         lay.addWidget(m)
         lay.addWidget(s)
-        return card, lay, m, s
+        return card, lay, t, m, s
 
     def _build_ui(self) -> None:
         root = QWidget()
@@ -386,10 +388,16 @@ class OpenJbdWindow(QMainWindow):
         self.btn_disconnect.setEnabled(False)
         self.btn_disconnect.clicked.connect(self.on_disconnect)
 
+        self.combo_lang = QComboBox()
+        for code, label in LANGUAGES.items():
+            self.combo_lang.addItem(label, userData=code)
+        self.combo_lang.currentIndexChanged.connect(self._on_lang_changed)
+
         top.addWidget(title)
         top.addWidget(self.lbl_conn)
         top.addWidget(self.lbl_hw)
         top.addStretch()
+        top.addWidget(self.combo_lang)
         top.addWidget(self.btn_scan)
         top.addWidget(self.combo_dev)
         top.addWidget(self.btn_connect)
@@ -414,10 +422,10 @@ class OpenJbdWindow(QMainWindow):
         lay.setSpacing(10)
 
         kpis = QHBoxLayout()
-        c1, _, self.m_voltage, self.s_cells = self._make_card("Pack Voltage")
-        c2, _, self.m_current, self.s_power = self._make_card("Current / Power")
-        c3, _, self.m_soc, self.s_cap = self._make_card("State of Charge")
-        c4, _, self.m_cycles, self.s_date = self._make_card("Cycles & Mfg Date")
+        c1, _, self.t_voltage, self.m_voltage, self.s_cells = self._make_card("Pack Voltage")
+        c2, _, self.t_current, self.m_current, self.s_power = self._make_card("Current / Power")
+        c3, _, self.t_soc, self.m_soc, self.s_cap = self._make_card("State of Charge")
+        c4, _, self.t_cycles, self.m_cycles, self.s_date = self._make_card("Cycles & Mfg Date")
         for c in (c1, c2, c3, c4):
             kpis.addWidget(c)
         lay.addLayout(kpis)
@@ -426,8 +434,8 @@ class OpenJbdWindow(QMainWindow):
         mos_card = QFrame()
         mos_card.setObjectName("Card")
         mos_lay = QVBoxLayout(mos_card)
-        mos_t = QLabel("MOSFET SWITCHES")
-        mos_t.setObjectName("CardTitle")
+        self.t_mos = QLabel("MOSFET SWITCHES")
+        self.t_mos.setObjectName("CardTitle")
         mos_btns = QHBoxLayout()
         self.btn_chg_mos = QPushButton("CHG: --")
         self.btn_chg_mos.clicked.connect(lambda: self.on_toggle_mos("charge"))
@@ -435,12 +443,12 @@ class OpenJbdWindow(QMainWindow):
         self.btn_dsg_mos.clicked.connect(lambda: self.on_toggle_mos("discharge"))
         mos_btns.addWidget(self.btn_chg_mos)
         mos_btns.addWidget(self.btn_dsg_mos)
-        mos_lay.addWidget(mos_t)
+        mos_lay.addWidget(self.t_mos)
         mos_lay.addLayout(mos_btns)
 
-        temp_card, _, self.m_temps, self.s_temps = self._make_card("Temperatures (NTC)")
+        temp_card, _, self.t_temps, self.m_temps, self.s_temps = self._make_card("Temperatures (NTC)")
         self.m_temps.setStyleSheet("font-size:17px; font-weight:700; font-family:monospace;")
-        prot_card, _, self.m_prot, self.s_prot = self._make_card("Protection Status")
+        prot_card, _, self.t_prot, self.m_prot, self.s_prot = self._make_card("Protection Status")
         self.m_prot.setStyleSheet("font-size:15px; font-weight:700;")
 
         row2.addWidget(mos_card)
@@ -454,9 +462,9 @@ class OpenJbdWindow(QMainWindow):
         cells_card = QFrame()
         cells_card.setObjectName("Card")
         cells_outer = QVBoxLayout(cells_card)
-        ct = QLabel("CELL VOLTAGES")
-        ct.setObjectName("CardTitle")
-        cells_outer.addWidget(ct)
+        self.t_cells_box = QLabel("CELL VOLTAGES")
+        self.t_cells_box.setObjectName("CardTitle")
+        cells_outer.addWidget(self.t_cells_box)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -511,21 +519,23 @@ class OpenJbdWindow(QMainWindow):
         ctrl_card = QFrame()
         ctrl_card.setObjectName("Card")
         cl = QVBoxLayout(ctrl_card)
-        ct = QLabel("BMS MAINTENANCE COMMANDS (0x0A)")
-        ct.setObjectName("CardTitle")
-        cl.addWidget(ct)
+        self.t_bms_cmds = QLabel("BMS MAINTENANCE COMMANDS (0x0A)")
+        self.t_bms_cmds.setObjectName("CardTitle")
+        cl.addWidget(self.t_bms_cmds)
         btns = QHBoxLayout()
-        for label, action, danger in [
-            ("Clear Protection", "clear_protection", False),
-            ("Trigger Balance", "open_balance", False),
-            ("Reset Capacity", "reset_capacity", False),
-            ("Reboot BMS", "reboot", True),
-            ("Enter Sleep", "sleep", True),
+        self.ctrl_btns: dict[str, QPushButton] = {}
+        for key, action, danger in [
+            ("clear_protection", "clear_protection", False),
+            ("open_balance", "open_balance", False),
+            ("reset_capacity", "reset_capacity", False),
+            ("reboot", "reboot", True),
+            ("sleep", "sleep", True),
         ]:
-            b = QPushButton(label)
+            b = QPushButton(tr(self.lang, key))
             if danger:
                 b.setObjectName("Danger")
             b.clicked.connect(lambda _=False, a=action: self.on_control(a))
+            self.ctrl_btns[key] = b
             btns.addWidget(b)
         btns.addStretch()
         cl.addLayout(btns)
@@ -534,16 +544,16 @@ class OpenJbdWindow(QMainWindow):
         raw_card = QFrame()
         raw_card.setObjectName("Card")
         rl = QVBoxLayout(raw_card)
-        rt = QLabel("RAW HEX FRAME CONSOLE")
-        rt.setObjectName("CardTitle")
-        rl.addWidget(rt)
+        self.t_raw_console = QLabel("RAW HEX FRAME CONSOLE")
+        self.t_raw_console.setObjectName("CardTitle")
+        rl.addWidget(self.t_raw_console)
         send_row = QHBoxLayout()
         self.txt_raw = QLineEdit()
         self.txt_raw.setPlaceholderText("e.g. dd a5 03 00 ff fd 77")
-        btn_send_raw = QPushButton("Send Raw Hex")
-        btn_send_raw.clicked.connect(self.on_send_raw)
+        self.btn_send_raw = QPushButton("Send Raw Hex")
+        self.btn_send_raw.clicked.connect(self.on_send_raw)
         send_row.addWidget(self.txt_raw, 1)
-        send_row.addWidget(btn_send_raw)
+        send_row.addWidget(self.btn_send_raw)
         rl.addLayout(send_row)
 
         self.log_box = QPlainTextEdit()
@@ -552,6 +562,39 @@ class OpenJbdWindow(QMainWindow):
         lay.addWidget(raw_card, 1)
 
         self.tabs.addTab(tab, "Controls & Console")
+
+    def _on_lang_changed(self) -> None:
+        self.lang = self.combo_lang.currentData() or "en"
+        self._apply_lang()
+
+    def _apply_lang(self) -> None:
+        L = self.lang
+        self.btn_scan.setText(tr(L, "scan_ble"))
+        self.btn_connect.setText(tr(L, "connect"))
+        self.btn_disconnect.setText(tr(L, "disconnect"))
+        self.lbl_conn.setText(tr(L, "connected" if self.bms.connected else "disconnected"))
+        self.tabs.setTabText(0, tr(L, "tab_dashboard"))
+        self.tabs.setTabText(1, tr(L, "tab_params"))
+        self.tabs.setTabText(2, tr(L, "tab_controls"))
+        self.t_voltage.setText(tr(L, "pack_voltage"))
+        self.t_current.setText(tr(L, "current_power"))
+        self.t_soc.setText(tr(L, "soc"))
+        self.t_cycles.setText(tr(L, "cycles_date"))
+        self.t_mos.setText(tr(L, "mosfet_switches"))
+        self.t_temps.setText(tr(L, "temps_ntc"))
+        self.t_prot.setText(tr(L, "protection_status"))
+        self.t_cells_box.setText(tr(L, "cell_voltages"))
+        self.btn_read_eeprom.setText(tr(L, "read_eeprom"))
+        self.btn_write_eeprom.setText(tr(L, "write_eeprom"))
+        self.btn_export.setText(tr(L, "export_json"))
+        self.btn_import.setText(tr(L, "import_json"))
+        self.t_bms_cmds.setText(tr(L, "bms_commands"))
+        for k, b in self.ctrl_btns.items():
+            b.setText(tr(L, k))
+        self.t_raw_console.setText(tr(L, "raw_console"))
+        self.btn_send_raw.setText(tr(L, "send_raw"))
+        if self.eeprom_data:
+            self._render_eeprom(self.eeprom_data)
 
     def on_scan(self) -> None:
         self.btn_scan.setEnabled(False)
@@ -774,7 +817,13 @@ class OpenJbdWindow(QMainWindow):
 
         for section, regs in groups.items():
             tbl = QTableWidget(len(regs), 5)
-            tbl.setHorizontalHeaderLabels(["Reg", "Parameter", "Value", "Unit", "Range"])
+            tbl.setHorizontalHeaderLabels([
+                tr(self.lang, "col_reg"),
+                tr(self.lang, "col_param"),
+                tr(self.lang, "col_value"),
+                tr(self.lang, "col_unit"),
+                tr(self.lang, "col_range"),
+            ])
             tbl.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
             tbl.verticalHeader().setVisible(False)
             for row, r in enumerate(regs):
@@ -814,7 +863,7 @@ class OpenJbdWindow(QMainWindow):
 
                     spin.valueChanged.connect(on_changed)
                     tbl.setCellWidget(row, 2, spin)
-            self.param_tabs.addTab(tbl, section)
+            self.param_tabs.addTab(tbl, tr(self.lang, f"sec_{section}"))
 
         flags_page = QWidget()
         fl = QVBoxLayout(flags_page)
@@ -852,7 +901,7 @@ class OpenJbdWindow(QMainWindow):
             grid.addWidget(cb, idx // 4, idx % 4)
         fl.addLayout(grid)
         fl.addStretch()
-        self.param_tabs.addTab(flags_page, "Function & NTC")
+        self.param_tabs.addTab(flags_page, tr(self.lang, "sec_Flags"))
 
     def on_export_json(self) -> None:
         if not self.eeprom_data:

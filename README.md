@@ -42,6 +42,22 @@ No accounts, no cloud, no dealer approval, no telemetry.
 pytest -v
 ```
 
+## Background & Why This Exists
+
+In newer official **XiaoXiang Electric** (`com.jiabaida.little_elephant`) releases on Google Play, the manufacturer hid 9 out of 11 **Parameter** sections behind account/permission checks in the mobile UI. As a result, users often resort to old, unverified modded APKs — some of which have mismatched EEPROM register maps that can misconfigure or damage a battery pack.
+
+This project grew directly out of [`ArgynSys/xiaoxiang-params-unlocker`](https://github.com/ArgynSys/xiaoxiang-params-unlocker) (an LSPosed module that revealed those UI locks were purely client-side) and reverse-engineering the JBD BLE GATT protocol (`0000ff00`/`0000ff01`/`0000ff02`, `0xDD ... 0x77` framing, `0xFA` EEPROM registers, `0x56 0x78` / `0x28 0x28` Factory Mode, `0xFB` MOSFET switches, `0x0A` maintenance commands) directly from the official app so every register address and scaling factor is auditable and accurate.
+
+## Transparency & AI Contribution
+
+In the spirit of open-source transparency:
+- **Author & Hardware Testing:** [ArgynSys](https://github.com/ArgynSys) — project direction, reverse-engineering context (`xiaoxiang-params-unlocker`), and live hardware testing on a 16S pack (`SP17S005P17S40A`, SW `3.8`).
+- **AI Assistance:** The protocol extraction, Qt6 desktop UI, CLI/TUI, Android Kotlin app, unit tests, and GitHub Actions CI workflows were co-authored with **Google Antigravity** (AI coding assistant). All register addresses and codecs were verified against the decompiled official app and tested against live BMS hardware.
+
+## Languages
+
+The desktop app supports **English**, **Русский**, and **简体中文** (switchable in the top bar).
+
 ## License
 
 MIT
