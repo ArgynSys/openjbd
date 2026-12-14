@@ -1,0 +1,70 @@
+name: Build OpenJBD (Linux, Windows, Android)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install pytest
+          pytest -v
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install PySide6 bleak pyinstaller
+          pyinstaller --noconfirm --onefile --windowed --name OpenJBD-Linux desktop/app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenJBD-Linux
+          path: dist/OpenJBD-Linux
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install PySide6 bleak pyinstaller
+          pyinstaller --noconfirm --onefile --windowed --name OpenJBD-Windows desktop/app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenJBD-Windows
+          path: dist/OpenJBD-Windows.exe
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenJBD-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
