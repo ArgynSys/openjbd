@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1b2a"/>
+      <stop offset="100%" stop-color="#1b263b"/>
+    </linearGradient>
+    <linearGradient id="ele" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#58a6ff"/>
+      <stop offset="100%" stop-color="#1f6feb"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded dark background -->
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="url(#bg)" stroke="#388bfd" stroke-width="6"/>
+  <!-- Stylized open-source blue elephant -->
+  <path d="M72 184 L72 132 C72 96 96 74 132 74 C168 74 188 96 188 126 C188 142 180 152 170 154 L170 184 L146 184 L146 154 L122 154 L122 184 Z" fill="url(#ele)"/>
+  <!-- Elephant ear (open-cut style) -->
+  <path d="M126 84 C100 84 84 102 84 128 C84 146 96 158 112 158 C126 158 134 146 134 130 C134 114 130 96 126 84 Z" fill="#0d1b2a" opacity="0.35"/>
+  <!-- Elephant trunk curving up -->
+  <path d="M180 124 C202 124 214 110 214 92 C214 82 206 76 198 78 C192 80 192 88 196 92 C198 95 196 104 182 106 Z" fill="url(#ele)"/>
+  <!-- Eye -->
+  <circle cx="164" cy="108" r="6" fill="#0d1117"/>
+  <circle cx="166" cy="106" r="2" fill="#e6edf3"/>
+  <!-- Android-style gear badge in bottom-right -->
+  <g transform="translate(186,186)">
+    <circle cx="0" cy="0" r="34" fill="#0d1117" stroke="#3fb950" stroke-width="4"/>
+    <path d="M-6,-24 L6,-24 L8,-17 L14,-14 L20,-18 L26,-10 L21,-4 L22,2 L27,6 L23,16 L16,15 L12,20 L14,27 L4,30 L0,24 L-6,24 L-10,30 L-20,26 L-17,19 L-21,14 L-28,15 L-30,5 L-23,1 L-23,-5 L-28,-11 L-22,-19 L-15,-15 L-9,-18 Z" fill="#3fb950" transform="scale(0.82)"/>
+    <circle cx="0" cy="0" r="9" fill="#0d1117"/>
+  </g>
+</svg>

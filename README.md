@@ -17,10 +17,23 @@ No accounts, no cloud, no dealer approval, no telemetry.
 ## Quick Start (Desktop)
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r desktop/requirements.txt
-python desktop/app.py
+./openjbd.sh
+```
+
+## CLI, TUI & AI Agent Usage (`openjbd-cli`)
+
+`openjbd-cli` provides both a live terminal UI (`tui`) and structured `--json` commands so AI agents or scripts can safely inspect and configure the BMS:
+
+```sh
+./openjbd-cli scan --json
+./openjbd-cli status --json
+./openjbd-cli tui
+./openjbd-cli eeprom read --json
+./openjbd-cli eeprom get cell_ovp_mv --json
+./openjbd-cli eeprom set cell_ovp_mv=4180 --yes --json
+./openjbd-cli eeprom export backup.json
+./openjbd-cli mosfet charge on --json
+./openjbd-cli control clear_protection --yes --json
 ```
 
 ## Tests

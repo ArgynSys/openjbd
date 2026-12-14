@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Coroutine, Optional
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -884,8 +884,20 @@ class OpenJbdWindow(QMainWindow):
         self.log_box.setPlainText("\n".join(lines))
 
 
+def _find_icon() -> Optional[Path]:
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+    for candidate in (base / "assets" / "openjbd.png", base / "assets" / "openjbd.svg"):
+        if candidate.exists():
+            return candidate
+    return None
+
+
 def main() -> int:
     app = QApplication(sys.argv)
+    app.setDesktopFileName("openjbd")
+    icon_path = _find_icon()
+    if icon_path is not None:
+        app.setWindowIcon(QIcon(str(icon_path)))
     app.setStyleSheet(DARK_STYLESHEET)
     win = OpenJbdWindow()
     win.show()

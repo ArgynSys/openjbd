@@ -29,7 +29,7 @@ jobs:
           python-version: '3.12'
       - run: |
           pip install PySide6 bleak pyinstaller
-          pyinstaller --noconfirm --onefile --windowed --name OpenJBD-Linux desktop/app.py
+          pyinstaller --noconfirm --onefile --windowed --add-data "assets:assets" --name OpenJBD-Linux desktop/app.py
       - uses: actions/upload-artifact@v4
         with:
           name: OpenJBD-Linux
@@ -45,7 +45,7 @@ jobs:
           python-version: '3.12'
       - run: |
           pip install PySide6 bleak pyinstaller
-          pyinstaller --noconfirm --onefile --windowed --name OpenJBD-Windows desktop/app.py
+          pyinstaller --noconfirm --onefile --windowed --icon assets/openjbd.ico --add-data "assets;assets" --name OpenJBD-Windows desktop/app.py
       - uses: actions/upload-artifact@v4
         with:
           name: OpenJBD-Windows
