@@ -94,8 +94,10 @@ class JbdBleManager:
 
     async def scan(self, timeout: float = 5.0) -> list[dict[str, Any]]:
         discovered = await BleakScanner.discover(timeout=timeout, return_adv=True)
+        seen: set[str] = set()
         results = []
         for dev, adv in discovered.values():
+            seen.add(dev.address.upper())
             uuids = [u.lower() for u in (adv.service_uuids or [])]
             is_jbd = JBD_SERVICE_UUID in uuids or ALT_SERVICE_UUID in uuids
             results.append(
@@ -107,6 +109,33 @@ class JbdBleManager:
                     "is_jbd": is_jbd,
                 }
             )
+
+        # Also include already-connected BlueZ devices (they stop advertising while connected)
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "bluetoothctl", "devices", "Connected",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            out, _ = await asyncio.wait_for(proc.communicate(), timeout=2.0)
+            for line in out.decode("utf-8", errors="ignore").splitlines():
+                parts = line.split(maxsplit=2)
+                if len(parts) >= 2 and parts[0] == "Device":
+                    addr = parts[1].upper()
+                    if addr not in seen:
+                        name = parts[2] if len(parts) > 2 else addr
+                        results.append(
+                            {
+                                "address": addr,
+                                "name": f"{name} [connected]",
+                                "rssi": -50,
+                                "uuids": [JBD_SERVICE_UUID],
+                                "is_jbd": True,
+                            }
+                        )
+        except Exception:
+            pass
+
         results.sort(key=lambda x: (not x["is_jbd"], -(x["rssi"] or -999)))
         return results
 
