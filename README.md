@@ -1,5 +1,7 @@
 [Русский](#русский) | [English](#english)
 
+# OpenJBD
+
 ## Русский
 
 В новых версиях XiaoXiang Electric из Google Play производитель убрал большую часть настроек батареи из интерфейса, и приходится либо искать старые моды (где порой перепутаны регистры EEPROM), либо использовать рутованный Android с LSPosed-модулем ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
