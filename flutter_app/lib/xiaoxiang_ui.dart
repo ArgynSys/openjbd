@@ -1,0 +1,656 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'app_state.dart';
+import 'jbd_i18n.dart';
+import 'jbd_protocol.dart';
+
+class XiaoXiangShell extends StatefulWidget {
+  final BmsController ctrl;
+  const XiaoXiangShell({super.key, required this.ctrl});
+
+  @override
+  State<XiaoXiangShell> createState() => _XiaoXiangShellState();
+}
+
+class _XiaoXiangShellState extends State<XiaoXiangShell> {
+  int _tabIdx = 0; // 0: RT, 1: Control, 2: Parameter, 3: Devices
+  String? _openParamSection;
+
+  static const _cyan = Color(0xFF00BCE4);
+  static const _bg = Color(0xFFF5F7FA);
+  static const _card = Color(0xFFFFFFFF);
+  static const _text = Color(0xFF1F2937);
+  static const _muted = Color(0xFF6B7280);
+  static const _divider = Color(0xFFE5E7EB);
+
+  String t(String k) => JbdI18n.tr(widget.ctrl.lang, k);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.ctrl;
+    final titles = [t('tab_monitor'), t('service_actions'), t('tab_settings'), 'BLE'];
+    return Theme(
+      data: ThemeData(
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: _bg,
+        colorScheme: const ColorScheme.light(primary: _cyan, surface: _card),
+        useMaterial3: true,
+      ),
+      child: Scaffold(
+        backgroundColor: _bg,
+        appBar: AppBar(
+          backgroundColor: _cyan,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          leading: (_tabIdx == 2 && _openParamSection != null)
+              ? IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => setState(() => _openParamSection = null),
+                )
+              : null,
+          title: Text(
+            (_tabIdx == 2 && _openParamSection != null) ? t('sec_$_openParamSection') : titles[_tabIdx],
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          centerTitle: true,
+          actions: [
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert, color: Colors.white),
+              onSelected: (val) {
+                if (val == 'style:overkill') c.onStyleChanged(AppStyle.overkill);
+                if (val == 'style:jkBms') c.onStyleChanged(AppStyle.jkBms);
+                if (val == 'style:xiaoxiangClassic') c.onStyleChanged(AppStyle.xiaoxiangClassic);
+                if (val == 'style:xiaoxiang') c.onStyleChanged(AppStyle.xiaoxiang);
+                if (val.startsWith('lang:')) c.onLangChanged(val.substring(5));
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(value: 'style:overkill', child: Text('Overkill Solar')),
+                const PopupMenuItem(value: 'style:jkBms', child: Text('JK BMS')),
+                const PopupMenuItem(value: 'style:xiaoxiangClassic', child: Text('XiaoXiang 3.1 (Classic)')),
+                const PopupMenuItem(value: 'style:xiaoxiang', child: Text('XiaoXiang (New)')),
+                const PopupMenuDivider(),
+                for (final (code, name) in JbdI18n.languages)
+                  PopupMenuItem(
+                    value: 'lang:$code',
+                    child: Text('$name${c.lang == code ? ' ✓' : ''}'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        body: IndexedStack(
+          index: _tabIdx,
+          children: [
+            _buildRtPage(c),
+            _buildControlPage(c),
+            _buildParameterPage(c),
+            _buildDevicesPage(c),
+          ],
+        ),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _tabIdx,
+          onTap: (i) => setState(() => _tabIdx = i),
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: _card,
+          selectedItemColor: _cyan,
+          unselectedItemColor: _muted,
+          selectedFontSize: 11,
+          unselectedFontSize: 11,
+          items: [
+            BottomNavigationBarItem(icon: const Icon(Icons.speed), label: t('tab_monitor')),
+            BottomNavigationBarItem(icon: const Icon(Icons.tune), label: t('tab_service')),
+            BottomNavigationBarItem(icon: const Icon(Icons.hexagon_outlined), label: t('tab_settings')),
+            BottomNavigationBarItem(icon: const Icon(Icons.bluetooth), label: t('scan')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 1. RT (Real-Time) Monitor
+  Widget _buildRtPage(BmsController c) {
+    final b = c.basic;
+    final minV = c.cells.isEmpty ? 0.0 : c.cells.reduce((a, v) => a < v ? a : v);
+    final maxV = c.cells.isEmpty ? 0.0 : c.cells.reduce((a, v) => a > v ? a : v);
+    final deltaMv = (maxV - minV) * 1000.0;
+
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        // Top circular SOC card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: _card,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: _divider),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 104,
+                height: 104,
+                child: CustomPaint(
+                  painter: _ArcGaugePainter(
+                    fraction: ((b?.rsoc ?? 0) / 100.0).clamp(0.0, 1.0),
+                    trackColor: const Color(0xFFE0F7FC),
+                    fillColor: _cyan,
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('${b?.rsoc ?? '--'}%',
+                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _text)),
+                        const Text('SOC', style: TextStyle(fontSize: 11, color: _muted)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${b?.voltageV.toStringAsFixed(2) ?? '--'} V',
+                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: _cyan)),
+                    const SizedBox(height: 4),
+                    Text(
+                      b == null
+                          ? '-- A  •  -- W'
+                          : '${b.currentA >= 0 ? '+' : ''}${b.currentA.toStringAsFixed(2)} A  •  ${b.powerW.toStringAsFixed(1)} W',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _text),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      b == null
+                          ? '-- / -- Ah'
+                          : '${b.remainingAh.toStringAsFixed(2)} / ${b.nominalAh.toStringAsFixed(2)} Ah  •  ${t('cycles')}: ${b.cycles}',
+                      style: const TextStyle(fontSize: 12, color: _muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        // Status & Temperatures
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(12), border: Border.all(color: _divider)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(t('protections'), style: const TextStyle(fontWeight: FontWeight.w700, color: _text)),
+                  const Spacer(),
+                  Text(
+                    b == null
+                        ? '--'
+                        : (b.protections.isEmpty
+                            ? t('no_prot')
+                            : b.protections.map((x) => JbdI18n.trProt(c.lang, x)).join(', ')),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: b == null ? _muted : (b.protections.isEmpty ? Colors.green : Colors.red),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 18),
+              Row(
+                children: [
+                  Text(t('temps'), style: const TextStyle(fontWeight: FontWeight.w700, color: _text)),
+                  const Spacer(),
+                  Text(
+                    b == null || b.tempsC.isEmpty
+                        ? '--'
+                        : b.tempsC.map((v) => '${v.toStringAsFixed(1)}°C').join('  |  '),
+                    style: const TextStyle(fontFamily: 'monospace', color: _text),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        // Cells
+        if (c.cells.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              '${t('cells')} (${c.cells.length}S)  •  Δ ${deltaMv.toStringAsFixed(1)} mV  •  ${minV.toStringAsFixed(3)}V .. ${maxV.toStringAsFixed(3)}V',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _text),
+            ),
+          ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 165,
+              mainAxisExtent: 60,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+            ),
+            itemCount: c.cells.length,
+            itemBuilder: (_, idx) {
+              final v = c.cells[idx];
+              final isMin = v == minV;
+              final isMax = v == maxV;
+              final isBal = b?.balanceCells.contains(idx + 1) ?? false;
+              final pct = ((v - 2.8) / (4.25 - 2.8)).clamp(0.0, 1.0);
+              return Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: _card,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: isMin ? Colors.orange : (isMax ? _cyan : _divider)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text('C${(idx + 1).toString().padLeft(2, '0')}',
+                            style: const TextStyle(fontSize: 11, color: _muted, fontWeight: FontWeight.w700)),
+                        const Spacer(),
+                        if (isBal || isMin || isMax)
+                          Text(
+                            [if (isBal) 'BAL', if (isMin) 'MIN', if (isMax) 'MAX'].join(' '),
+                            style: TextStyle(fontSize: 10, color: isMin ? Colors.orange : _cyan, fontWeight: FontWeight.w700),
+                          ),
+                      ],
+                    ),
+                    Text('${v.toStringAsFixed(3)} V',
+                        style: const TextStyle(fontFamily: 'monospace', fontSize: 14, fontWeight: FontWeight.w700, color: _text)),
+                    const Spacer(),
+                    LinearProgressIndicator(value: pct, minHeight: 4, backgroundColor: _bg, color: _cyan),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  // 2. CONTROL (MOSFETs + Service Actions + HEX Console)
+  Widget _buildControlPage(BmsController c) {
+    final b = c.basic;
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        Container(
+          decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(12), border: Border.all(color: _divider)),
+          child: Column(
+            children: [
+              SwitchListTile(
+                title: Text(t('charge'), style: const TextStyle(fontWeight: FontWeight.w600, color: _text)),
+                value: b?.chargeMosOn ?? false,
+                activeThumbColor: _cyan,
+                onChanged: b == null ? null : (v) => c.onToggleMos(true, v),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                title: Text(t('discharge'), style: const TextStyle(fontWeight: FontWeight.w600, color: _text)),
+                value: b?.dischargeMosOn ?? false,
+                activeThumbColor: _cyan,
+                onChanged: b == null ? null : (v) => c.onToggleMos(false, v),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final action in ['clear_protection', 'open_balance', 'reset_capacity', 'reboot', 'sleep'])
+              OutlinedButton(
+                onPressed: c.busy || !c.ble.isConnected ? null : () => c.onSendControl(action),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: (action == 'reboot' || action == 'sleep') ? Colors.red : _text,
+                  side: BorderSide(color: (action == 'reboot' || action == 'sleep') ? Colors.red : _divider),
+                ),
+                child: Text(t(action)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(t('raw_console'), style: const TextStyle(fontWeight: FontWeight.w700, color: _text)),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: c.rawHexCtrl,
+                decoration: const InputDecoration(
+                  hintText: 'dd a5 03 00 ff fd 77',
+                  filled: true,
+                  fillColor: _card,
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
+              onPressed: c.ble.isConnected ? c.onSendRawHex : null,
+              child: Text(t('send_hex')),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          height: 180,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(8), border: Border.all(color: _divider)),
+          child: ListView.builder(
+            itemCount: c.ble.txRxLog.length,
+            itemBuilder: (_, i) {
+              final e = c.ble.txRxLog[c.ble.txRxLog.length - 1 - i];
+              return Text('${e.dir}: ${e.hex}',
+                  style: TextStyle(fontFamily: 'monospace', fontSize: 12, color: e.dir == 'TX' ? _cyan : Colors.green));
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  // 3. PARAMETER MENU (1:1 XiaoXiang menu list with icons & chevrons -> drill-down!)
+  Widget _buildParameterPage(BmsController c) {
+    if (_openParamSection != null) {
+      return _buildXiaoXiangSectionDetail(c, _openParamSection!);
+    }
+
+    const menuItems = <(String, IconData)>[
+      ('System', Icons.assignment_outlined),
+      ('Protection', Icons.shield_outlined),
+      ('Current', Icons.bolt_outlined),
+      ('Temperature', Icons.thermostat_outlined),
+      ('Balance', Icons.balance_outlined),
+      ('Capacity', Icons.battery_charging_full_outlined),
+      ('Flags', Icons.view_in_ar_outlined),
+    ];
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
+                onPressed: c.busy || !c.ble.isConnected ? null : c.onReadEeprom,
+                icon: const Icon(Icons.download, size: 18),
+                label: Text(t('read_eeprom')),
+              ),
+              const SizedBox(width: 10),
+              if (c.dirtyRegs.isNotEmpty)
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
+                  onPressed: c.busy ? null : c.onWriteEeprom,
+                  icon: const Icon(Icons.upload, size: 18),
+                  label: Text('${t('save_eeprom')} (${c.dirtyRegs.length})'),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Container(
+            color: _card,
+            child: ListView.separated(
+              itemCount: menuItems.length,
+              separatorBuilder: (_, _) => const Divider(height: 1, color: _divider),
+              itemBuilder: (_, idx) {
+                final (sec, icon) = menuItems[idx];
+                return ListTile(
+                  leading: Icon(icon, color: _text),
+                  title: Text(t('sec_$sec'), style: const TextStyle(fontSize: 15, color: _text)),
+                  trailing: const Icon(Icons.chevron_right, color: _muted),
+                  onTap: () {
+                    if (c.rawEeprom.isEmpty && c.ble.isConnected && !c.busy) {
+                      c.onReadEeprom();
+                    }
+                    setState(() => _openParamSection = sec);
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildXiaoXiangSectionDetail(BmsController c, String section) {
+    if (c.rawEeprom.isEmpty) {
+      return Center(
+        child: FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
+          onPressed: c.busy || !c.ble.isConnected ? null : c.onReadEeprom,
+          child: Text(t('read_eeprom')),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        if (c.dirtyRegs.isNotEmpty)
+          Container(
+            width: double.infinity,
+            color: Colors.amber.shade50,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Text('${c.dirtyRegs.length} изменено', style: const TextStyle(fontWeight: FontWeight.w600, color: _text)),
+                const Spacer(),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
+                  onPressed: c.busy ? null : c.onWriteEeprom,
+                  child: Text(t('save_eeprom')),
+                ),
+              ],
+            ),
+          ),
+        Expanded(
+          child: section == 'Flags'
+              ? _buildXiaoXiangFlags(c)
+              : ListView(
+                  padding: const EdgeInsets.all(10),
+                  children: [
+                    for (final r in JbdProtocol.eepromRegisters.where((x) => x.section == section))
+                      if (c.regControllers.containsKey(r.reg))
+                        _buildXiaoXiangInputRow(c, r),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildXiaoXiangInputRow(BmsController c, RegisterDef r) {
+    final ctrl = c.regControllers[r.reg]!;
+    final (label, hint) = JbdI18n.trReg(c.lang, r.key);
+    final isDirty = c.dirtyRegs.containsKey(r.reg);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: _card,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: isDirty ? _cyan : _divider),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _text)),
+                if (hint.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(hint, style: const TextStyle(fontSize: 11, color: _muted)),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 90,
+            child: TextField(
+              controller: ctrl,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: isDirty ? _cyan : _text),
+              decoration: const InputDecoration(isDense: true, border: OutlineInputBorder()),
+              onChanged: (txt) {
+                final parsed = double.tryParse(txt.replaceAll(',', '.'));
+                if (parsed != null && parsed >= r.minVal && parsed <= r.maxVal) {
+                  c.onRegEdited(r.reg, JbdProtocol.encodeRegister(r, parsed));
+                }
+              },
+            ),
+          ),
+          const SizedBox(width: 6),
+          SizedBox(width: 38, child: Text(r.unit, style: const TextStyle(fontSize: 12, color: _muted))),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildXiaoXiangFlags(BmsController c) {
+    final funcRaw = c.dirtyRegs[29] ?? c.rawEeprom[29] ?? 0;
+    final ntcRaw = c.dirtyRegs[30] ?? c.rawEeprom[30] ?? 0;
+    return ListView(
+      padding: const EdgeInsets.all(10),
+      children: [
+        for (final (bit, key) in JbdProtocol.functionBits)
+          Builder(builder: (_) {
+            final (label, hint) = JbdI18n.trFunc(c.lang, key);
+            return Card(
+              color: _card,
+              child: SwitchListTile(
+                title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600, color: _text)),
+                subtitle: hint.isEmpty ? null : Text(hint, style: const TextStyle(fontSize: 12, color: _muted)),
+                value: ((funcRaw >> bit) & 1) == 1,
+                activeThumbColor: _cyan,
+                onChanged: (v) {
+                  final next = v ? (funcRaw | (1 << bit)) : (funcRaw & ~(1 << bit));
+                  c.onRegEdited(29, next);
+                },
+              ),
+            );
+          }),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (var i = 0; i < 8; i++)
+              FilterChip(
+                label: Text('NTC ${i + 1}'),
+                selected: ((ntcRaw >> i) & 1) == 1,
+                selectedColor: _cyan.withValues(alpha: 0.2),
+                onSelected: (v) {
+                  final next = v ? (ntcRaw | (1 << i)) : (ntcRaw & ~(1 << i));
+                  c.onRegEdited(30, next);
+                },
+              ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Text(t('ntc_note'), style: const TextStyle(fontSize: 12, color: Colors.orange)),
+        ),
+      ],
+    );
+  }
+
+  // 4. DEVICES
+  Widget _buildDevicesPage(BmsController c) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
+                onPressed: c.scanning ? null : c.onToggleScan,
+                icon: const Icon(Icons.bluetooth_searching),
+                label: Text(c.scanning ? '...' : t('scan')),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(c.statusMsg, style: const TextStyle(color: _muted, fontSize: 12))),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: c.devices.length,
+            itemBuilder: (_, i) {
+              final d = c.devices[i];
+              final isConn = c.ble.isConnected && c.ble.deviceId == d.deviceId;
+              return Card(
+                color: _card,
+                child: ListTile(
+                  leading: Icon(Icons.bluetooth, color: isConn ? Colors.green : _cyan),
+                  title: Text(d.name ?? '(unnamed)', style: const TextStyle(fontWeight: FontWeight.w600, color: _text)),
+                  subtitle: Text('${d.deviceId}  •  ${d.rssi ?? '--'} dBm', style: const TextStyle(color: _muted)),
+                  trailing: isConn
+                      ? TextButton(onPressed: c.onDisconnect, child: Text(t('disconnect')))
+                      : FilledButton(
+                          style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
+                          onPressed: () {
+                            c.onConnectDevice(d.deviceId);
+                            setState(() => _tabIdx = 0);
+                          },
+                          child: Text(t('connect')),
+                        ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ArcGaugePainter extends CustomPainter {
+  final double fraction;
+  final Color trackColor;
+  final Color fillColor;
+
+  _ArcGaugePainter({required this.fraction, required this.trackColor, required this.fillColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const startAngle = math.pi * 0.75;
+    const sweepTotal = math.pi * 1.5;
+    final rect = Rect.fromLTWH(6, 6, size.width - 12, size.height - 12);
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round;
+    final fillPaint = Paint()
+      ..color = fillColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, startAngle, sweepTotal, false, trackPaint);
+    canvas.drawArc(rect, startAngle, sweepTotal * fraction, false, fillPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArcGaugePainter old) => old.fraction != fraction;
+}

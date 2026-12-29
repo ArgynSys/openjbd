@@ -40,132 +40,128 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from i18n import LANGUAGES, tr
+from i18n import LANGUAGES, tr, tr_func, tr_prot, tr_reg
 from jbd_ble import JbdBleManager
 
 DARK_STYLESHEET = """
 QMainWindow, QWidget {
-    background-color: #0d1117;
-    color: #e6edf3;
-    font-family: "Inter", "Segoe UI", "Noto Sans", sans-serif;
+    background-color: #000000;
+    color: #e0e0e0;
+    font-family: "Segoe UI", "Inter", "Noto Sans", sans-serif;
     font-size: 13px;
 }
 QFrame#Card {
-    background-color: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 10px;
+    background-color: #080808;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
 }
 QLabel#CardTitle {
-    color: #8b949e;
+    color: #9e9e9e;
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
+}
+QLabel#SectionBar {
+    background-color: #2c2c2c;
+    color: #b8b8b8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
 }
 QLabel#Metric {
     font-family: "JetBrains Mono", "Consolas", monospace;
     font-size: 24px;
     font-weight: 700;
-    color: #f0f6fc;
+    color: #ffffff;
 }
 QLabel#SubMetric {
-    color: #8b949e;
+    color: #8c8c8c;
     font-size: 12px;
 }
 QPushButton {
-    background-color: #21262d;
-    color: #e6edf3;
-    border: 1px solid #30363d;
-    border-radius: 6px;
+    background-color: #121212;
+    color: #e0e0e0;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
     padding: 6px 14px;
     font-weight: 600;
 }
 QPushButton:hover:enabled {
-    border-color: #58a6ff;
-    background-color: #292e36;
-}
-QPushButton:disabled {
-    color: #484f58;
-    border-color: #21262d;
-}
-QPushButton#Primary {
-    background-color: #1f6feb;
-    border-color: #388bfd;
+    border-color: #d4b800;
     color: #ffffff;
 }
+QPushButton:disabled {
+    color: #555555;
+    border-color: #222222;
+}
+QPushButton#Primary {
+    background-color: #d4b800;
+    border-color: #d4b800;
+    color: #000000;
+    font-weight: 700;
+}
 QPushButton#Primary:hover:enabled {
-    background-color: #388bfd;
+    background-color: #e6c900;
 }
 QPushButton#Danger {
-    background-color: #3d1c1e;
-    border-color: #f85149;
-    color: #ff7b72;
+    background-color: #1f0a0a;
+    border-color: #cc0100;
+    color: #ff5555;
 }
 QPushButton#Danger:hover:enabled {
-    background-color: #5a2225;
+    background-color: #361010;
 }
 QPushButton#MosOn {
-    background-color: #163322;
-    border-color: #3fb950;
-    color: #56d364;
+    background-color: #0e2412;
+    border-color: #478a41;
+    color: #6fd966;
 }
 QPushButton#MosOff {
-    background-color: #21262d;
-    border-color: #30363d;
-    color: #8b949e;
+    background-color: #141414;
+    border-color: #3a3a3a;
+    color: #888888;
 }
 QComboBox, QLineEdit, QSpinBox, QDoubleSpinBox {
-    background-color: #0d1117;
-    border: 1px solid #30363d;
-    border-radius: 6px;
-    padding: 5px 8px;
-    color: #e6edf3;
+    background-color: #000000;
+    border: 1px solid #3a3a3a;
+    border-radius: 2px;
+    padding: 4px 8px;
+    color: #ffffff;
+}
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+    border-color: #d4b800;
 }
 QTabWidget::pane {
-    border: 1px solid #30363d;
-    border-radius: 8px;
-    background-color: #0d1117;
+    border: 1px solid #2c2c2c;
+    background-color: #000000;
 }
 QTabBar::tab {
-    background-color: #161b22;
-    color: #8b949e;
-    padding: 8px 16px;
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    margin-right: 4px;
-}
-QTabBar::tab:selected {
-    background-color: #1f2630;
-    color: #e6edf3;
-    border-bottom: 2px solid #58a6ff;
-}
-QTableWidget {
-    background-color: #161b22;
-    gridline-color: #21262d;
-    border: none;
-}
-QHeaderView::section {
-    background-color: #1f2630;
-    color: #8b949e;
-    padding: 6px;
-    border: none;
-    border-bottom: 1px solid #30363d;
+    background-color: #0a0a0a;
+    color: #888888;
+    padding: 8px 18px;
+    border-top: 1px solid #222222;
+    border-right: 1px solid #222222;
     font-weight: 600;
 }
+QTabBar::tab:selected {
+    background-color: #000000;
+    color: #ffffff;
+    border-bottom: 2px solid #d4b800;
+}
 QProgressBar {
-    background-color: #0d1117;
-    border: 1px solid #30363d;
-    border-radius: 4px;
+    background-color: #141414;
+    border: 1px solid #3a3a3a;
+    border-radius: 2px;
     text-align: center;
-    height: 12px;
+    height: 10px;
 }
 QProgressBar::chunk {
-    background-color: #3fb950;
-    border-radius: 3px;
+    background-color: #d4b800;
 }
 QPlainTextEdit {
-    background-color: #090c10;
-    border: 1px solid #30363d;
-    border-radius: 8px;
+    background-color: #050505;
+    border: 1px solid #2c2c2c;
+    color: #d4d4d4;
     font-family: "JetBrains Mono", "Consolas", monospace;
     font-size: 12px;
 }
@@ -232,17 +228,17 @@ class SparklineChart(QFrame):
         h = self.height()
         pad_x, pad_y = 14, 24
 
-        painter.setPen(QColor("#8b949e"))
-        painter.setFont(QFont("Inter", 9, QFont.Weight.Bold))
-        painter.drawText(pad_x, 18, "LIVE TELEMETRY HISTORY (VOLTAGE / CURRENT)")
+        painter.setPen(QColor("#8c8c8c"))
+        painter.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
+        painter.drawText(pad_x, 18, "LIVE TELEMETRY (VOLTAGE / CURRENT)")
 
         if len(self.voltages) < 2:
-            painter.setPen(QColor("#484f58"))
+            painter.setPen(QColor("#555555"))
             painter.drawText(pad_x, h // 2 + 6, "Waiting for live samples...")
             return
 
-        self._draw_series(painter, list(self.voltages), w, h, pad_x, pad_y, QColor("#58a6ff"))
-        self._draw_series(painter, list(self.currents), w, h, pad_x, pad_y, QColor("#3fb950"))
+        self._draw_series(painter, list(self.voltages), w, h, pad_x, pad_y, QColor("#d4b800"))
+        self._draw_series(painter, list(self.currents), w, h, pad_x, pad_y, QColor("#6fd966"))
 
     def _draw_series(
         self, painter: QPainter, data: list[float], w: int, h: int, px: int, py: int, color: QColor
@@ -274,9 +270,9 @@ class CellCard(QFrame):
 
         top = QHBoxLayout()
         self.lbl_num = QLabel(f"C{idx:02d}")
-        self.lbl_num.setStyleSheet("color:#8b949e; font-size:11px; font-weight:700;")
+        self.lbl_num.setStyleSheet("color:#8c8c8c; font-size:11px; font-weight:700;")
         self.lbl_tag = QLabel("")
-        self.lbl_tag.setStyleSheet("color:#58a6ff; font-size:10px; font-weight:700;")
+        self.lbl_tag.setStyleSheet("color:#d4b800; font-size:10px; font-weight:700;")
         top.addWidget(self.lbl_num)
         top.addStretch()
         top.addWidget(self.lbl_tag)
@@ -306,9 +302,9 @@ class CellCard(QFrame):
             tags.append("MAX")
         self.lbl_tag.setText(" ".join(tags))
         if is_min:
-            self.setStyleSheet("QFrame#Card { border: 1px solid #d29922; }")
+            self.setStyleSheet("QFrame#Card { border: 1px solid #d4b800; }")
         elif is_max:
-            self.setStyleSheet("QFrame#Card { border: 1px solid #58a6ff; }")
+            self.setStyleSheet("QFrame#Card { border: 1px solid #6fd966; }")
         else:
             self.setStyleSheet("")
 
@@ -331,6 +327,7 @@ class OpenJbdWindow(QMainWindow):
         self._busy = False
 
         self._build_ui()
+        self._apply_lang()
 
         self.poll_timer = QTimer(self)
         self.poll_timer.setInterval(1500)
@@ -368,14 +365,14 @@ class OpenJbdWindow(QMainWindow):
         main_lay.setSpacing(10)
 
         top = QHBoxLayout()
-        title = QLabel("⚡ OpenJBD")
-        title.setStyleSheet("font-size:17px; font-weight:700;")
+        title = QLabel("OpenJBD")
+        title.setStyleSheet("font-size:18px; font-weight:800; color:#d4b800;")
         self.lbl_conn = QLabel("Disconnected")
         self.lbl_conn.setStyleSheet(
-            "padding:3px 10px; border-radius:10px; background:#2d1618; color:#ff7b72; font-weight:600;"
+            "padding:3px 10px; border-radius:3px; background:#141414; color:#888888; border:1px solid #3a3a3a; font-weight:600;"
         )
         self.lbl_hw = QLabel("")
-        self.lbl_hw.setStyleSheet("color:#8b949e;")
+        self.lbl_hw.setStyleSheet("color:#8c8c8c;")
 
         self.btn_scan = QPushButton("Scan BLE")
         self.btn_scan.clicked.connect(self.on_scan)
@@ -418,85 +415,139 @@ class OpenJbdWindow(QMainWindow):
     def _build_dashboard_tab(self) -> None:
         tab = QWidget()
         lay = QVBoxLayout(tab)
-        lay.setContentsMargins(12, 12, 12, 12)
-        lay.setSpacing(10)
+        lay.setContentsMargins(8, 8, 8, 8)
+        lay.setSpacing(6)
 
-        kpis = QHBoxLayout()
-        c1, _, self.t_voltage, self.m_voltage, self.s_cells = self._make_card("Pack Voltage")
-        c2, _, self.t_current, self.m_current, self.s_power = self._make_card("Current / Power")
-        c3, _, self.t_soc, self.m_soc, self.s_cap = self._make_card("State of Charge")
-        c4, _, self.t_cycles, self.m_cycles, self.s_date = self._make_card("Cycles & Mfg Date")
-        for c in (c1, c2, c3, c4):
-            kpis.addWidget(c)
-        lay.addLayout(kpis)
+        # Overkill Solar Home hero strip: Charge | Center Box (SOC / V / Ah + Power) | Discharge
+        hero = QWidget()
+        hlay = QHBoxLayout(hero)
+        hlay.setContentsMargins(8, 6, 8, 6)
+        hlay.setSpacing(16)
 
-        row2 = QHBoxLayout()
-        mos_card = QFrame()
-        mos_card.setObjectName("Card")
-        mos_lay = QVBoxLayout(mos_card)
-        self.t_mos = QLabel("MOSFET SWITCHES")
-        self.t_mos.setObjectName("CardTitle")
-        mos_btns = QHBoxLayout()
+        # Left: Charge
+        chg_col = QVBoxLayout()
+        chg_col.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.t_chg_lbl = QLabel("Charge  >>>")
+        self.t_chg_lbl.setStyleSheet("color:#8c8c8c; font-size:13px; font-weight:600;")
+        self.t_chg_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.btn_chg_mos = QPushButton("CHG: --")
+        self.btn_chg_mos.setMinimumWidth(130)
         self.btn_chg_mos.clicked.connect(lambda: self.on_toggle_mos("charge"))
+        self.m_current = QLabel("+0.00 A")
+        self.m_current.setStyleSheet("font-family:monospace; font-size:16px; font-weight:700; color:#e0e0e0;")
+        self.m_current.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        chg_col.addWidget(self.t_chg_lbl)
+        chg_col.addWidget(self.btn_chg_mos)
+        chg_col.addWidget(self.m_current)
+
+        # Center: SOC / Voltage / Ah box + Power
+        center_col = QVBoxLayout()
+        center_col.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        center_box = QFrame()
+        center_box.setStyleSheet("QFrame { background:#000000; border:1px solid #3a3a3a; border-radius:4px; }")
+        cblay = QVBoxLayout(center_box)
+        cblay.setContentsMargins(28, 10, 28, 10)
+        cblay.setSpacing(2)
+        self.m_soc = QLabel("-- %")
+        self.m_soc.setStyleSheet("font-size:24px; font-weight:700; color:#ffffff; border:none;")
+        self.m_soc.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.m_voltage = QLabel("-- V")
+        self.m_voltage.setStyleSheet("font-family:monospace; font-size:22px; font-weight:700; color:#d4b800; border:none;")
+        self.m_voltage.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.s_cap = QLabel("-- / -- Ah")
+        self.s_cap.setStyleSheet("font-size:12px; color:#8c8c8c; border:none;")
+        self.s_cap.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        cblay.addWidget(self.m_soc)
+        cblay.addWidget(self.m_voltage)
+        cblay.addWidget(self.s_cap)
+
+        self.s_power = QLabel("Power: -- W")
+        self.s_power.setStyleSheet("font-size:16px; font-weight:600; color:#b8b8b8; padding-top:4px;")
+        self.s_power.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        center_col.addWidget(center_box)
+        center_col.addWidget(self.s_power)
+
+        # Right: Discharge & Cycles/Date
+        dsg_col = QVBoxLayout()
+        dsg_col.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.t_dsg_lbl = QLabel("<<<  Discharge")
+        self.t_dsg_lbl.setStyleSheet("color:#8c8c8c; font-size:13px; font-weight:600;")
+        self.t_dsg_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.btn_dsg_mos = QPushButton("DSG: --")
+        self.btn_dsg_mos.setMinimumWidth(130)
         self.btn_dsg_mos.clicked.connect(lambda: self.on_toggle_mos("discharge"))
-        mos_btns.addWidget(self.btn_chg_mos)
-        mos_btns.addWidget(self.btn_dsg_mos)
-        mos_lay.addWidget(self.t_mos)
-        mos_lay.addLayout(mos_btns)
+        self.m_cycles = QLabel("Cycles: --")
+        self.m_cycles.setStyleSheet("font-size:12px; color:#8c8c8c;")
+        self.m_cycles.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.s_date = QLabel("")
+        self.s_date.setStyleSheet("font-size:11px; color:#666666;")
+        self.s_date.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        dsg_col.addWidget(self.t_dsg_lbl)
+        dsg_col.addWidget(self.btn_dsg_mos)
+        dsg_col.addWidget(self.m_cycles)
+        dsg_col.addWidget(self.s_date)
 
-        temp_card, _, self.t_temps, self.m_temps, self.s_temps = self._make_card("Temperatures (NTC)")
-        self.m_temps.setStyleSheet("font-size:17px; font-weight:700; font-family:monospace;")
-        prot_card, _, self.t_prot, self.m_prot, self.s_prot = self._make_card("Protection Status")
-        self.m_prot.setStyleSheet("font-size:15px; font-weight:700;")
+        hlay.addLayout(chg_col, 1)
+        hlay.addLayout(center_col, 2)
+        hlay.addLayout(dsg_col, 1)
+        lay.addWidget(hero)
 
-        row2.addWidget(mos_card)
-        row2.addWidget(temp_card)
-        row2.addWidget(prot_card)
-        lay.addLayout(row2)
+        # Section: Alarms / Protection Status
+        self.t_prot = QLabel("Protection Status")
+        self.t_prot.setObjectName("SectionBar")
+        lay.addWidget(self.t_prot)
+        self.m_prot = QLabel("--")
+        self.m_prot.setStyleSheet("font-size:13px; font-weight:600; padding:4px 10px; color:#6fd966;")
+        lay.addWidget(self.m_prot)
 
-        self.chart = SparklineChart()
-        lay.addWidget(self.chart)
+        # Section: Temperature
+        self.t_temps = QLabel("Temperature")
+        self.t_temps.setObjectName("SectionBar")
+        lay.addWidget(self.t_temps)
+        self.m_temps = QLabel("--")
+        self.m_temps.setStyleSheet("font-size:14px; font-family:monospace; font-weight:700; padding:4px 10px; color:#e0e0e0;")
+        lay.addWidget(self.m_temps)
 
-        cells_card = QFrame()
-        cells_card.setObjectName("Card")
-        cells_outer = QVBoxLayout(cells_card)
-        self.t_cells_box = QLabel("CELL VOLTAGES")
-        self.t_cells_box.setObjectName("CardTitle")
-        cells_outer.addWidget(self.t_cells_box)
+        # Section: Cells
+        self.t_cells_box = QLabel("Cells")
+        self.t_cells_box.setObjectName("SectionBar")
+        lay.addWidget(self.t_cells_box)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.cells_host = QWidget()
         self.cells_grid = QGridLayout(self.cells_host)
-        self.cells_grid.setSpacing(8)
+        self.cells_grid.setContentsMargins(4, 4, 4, 4)
+        self.cells_grid.setSpacing(6)
         scroll.setWidget(self.cells_host)
-        cells_outer.addWidget(scroll)
-        lay.addWidget(cells_card, 1)
+        lay.addWidget(scroll, 1)
 
-        self.tabs.addTab(tab, "Dashboard")
+        self.chart = SparklineChart()
+        self.chart.setMaximumHeight(110)
+        lay.addWidget(self.chart)
+
+        self.tabs.addTab(tab, "Monitor")
 
     def _build_params_tab(self) -> None:
         tab = QWidget()
         lay = QVBoxLayout(tab)
-        lay.setContentsMargins(12, 12, 12, 12)
-        lay.setSpacing(10)
+        lay.setContentsMargins(10, 10, 10, 10)
+        lay.setSpacing(8)
 
         bar = QHBoxLayout()
-        self.btn_read_eeprom = QPushButton("Read All from BMS")
+        self.btn_read_eeprom = QPushButton("Read Settings")
         self.btn_read_eeprom.setObjectName("Primary")
         self.btn_read_eeprom.clicked.connect(self.on_read_eeprom)
 
-        self.btn_write_eeprom = QPushButton("Write Changed to EEPROM")
+        self.btn_write_eeprom = QPushButton("Save to BMS")
         self.btn_write_eeprom.setObjectName("Danger")
         self.btn_write_eeprom.setEnabled(False)
         self.btn_write_eeprom.clicked.connect(self.on_write_eeprom)
 
-        self.btn_export = QPushButton("Export JSON")
+        self.btn_export = QPushButton("Export Backup")
         self.btn_export.clicked.connect(self.on_export_json)
-        self.btn_import = QPushButton("Import JSON")
+        self.btn_import = QPushButton("Import Backup")
         self.btn_import.clicked.connect(self.on_import_json)
 
         bar.addWidget(self.btn_read_eeprom)
@@ -508,7 +559,7 @@ class OpenJbdWindow(QMainWindow):
 
         self.param_tabs = QTabWidget()
         lay.addWidget(self.param_tabs, 1)
-        self.tabs.addTab(tab, "EEPROM Parameters")
+        self.tabs.addTab(tab, "BMS Settings")
 
     def _build_controls_tab(self) -> None:
         tab = QWidget()
@@ -575,12 +626,7 @@ class OpenJbdWindow(QMainWindow):
         self.lbl_conn.setText(tr(L, "connected" if self.bms.connected else "disconnected"))
         self.tabs.setTabText(0, tr(L, "tab_dashboard"))
         self.tabs.setTabText(1, tr(L, "tab_params"))
-        self.tabs.setTabText(2, tr(L, "tab_controls"))
-        self.t_voltage.setText(tr(L, "pack_voltage"))
-        self.t_current.setText(tr(L, "current_power"))
-        self.t_soc.setText(tr(L, "soc"))
-        self.t_cycles.setText(tr(L, "cycles_date"))
-        self.t_mos.setText(tr(L, "mosfet_switches"))
+        self.tabs.setTabText(2, tr(L, "tab_controls").replace("&", "&&"))
         self.t_temps.setText(tr(L, "temps_ntc"))
         self.t_prot.setText(tr(L, "protection_status"))
         self.t_cells_box.setText(tr(L, "cell_voltages"))
@@ -598,13 +644,13 @@ class OpenJbdWindow(QMainWindow):
 
     def on_scan(self) -> None:
         self.btn_scan.setEnabled(False)
-        self.status.showMessage("Scanning BLE devices (5s)...")
+        self.status.showMessage(tr(self.lang, "scanning"))
         self.bridge.submit("scan", self.bms.scan(timeout=5.0))
 
     def on_connect(self) -> None:
         dev = self.combo_dev.currentData()
         if not dev:
-            QMessageBox.information(self, "OpenJBD", "Scan and select a BMS device first.")
+            QMessageBox.information(self, "OpenJBD", tr(self.lang, "scan_first"))
             return
         self.btn_connect.setEnabled(False)
         self.chart.clear_data()
@@ -646,11 +692,14 @@ class OpenJbdWindow(QMainWindow):
     def on_write_eeprom(self) -> None:
         if not self.dirty_updates:
             return
-        summary = "\n".join(f"• {k} = {v}" for k, v in self.dirty_updates.items())
+        summary = "\n".join(
+            f"• {tr_reg(self.lang, k)[0]} = {v}" for k, v in self.dirty_updates.items()
+        )
         ans = QMessageBox.question(
             self,
-            "Confirm EEPROM Write",
-            f"Write {len(self.dirty_updates)} modified parameter(s) to BMS EEPROM?\n\n{summary}",
+            tr(self.lang, "confirm_write_title"),
+            tr(self.lang, "confirm_write_body").format(count=len(self.dirty_updates))
+            + f"\n\n{summary}",
         )
         if ans != QMessageBox.StandardButton.Yes:
             return
@@ -661,7 +710,12 @@ class OpenJbdWindow(QMainWindow):
     def on_control(self, action: str) -> None:
         if not self.bms.connected:
             return
-        ans = QMessageBox.question(self, "Confirm Command", f"Send BMS command '{action}'?")
+        label = tr(self.lang, action)
+        ans = QMessageBox.question(
+            self,
+            tr(self.lang, "confirm_action_title"),
+            tr(self.lang, "confirm_action_body").format(action=label),
+        )
         if ans != QMessageBox.StandardButton.Yes:
             return
         self._busy = True
@@ -699,9 +753,9 @@ class OpenJbdWindow(QMainWindow):
             self.poll_timer.start()
             self.status.showMessage(f"Connected to {res['name']} ({res['address']})")
         elif tag == "disconnect":
-            self.lbl_conn.setText("Disconnected")
+            self.lbl_conn.setText(tr(self.lang, "disconnected"))
             self.lbl_conn.setStyleSheet(
-                "padding:3px 10px; border-radius:10px; background:#2d1618; color:#ff7b72; font-weight:600;"
+                "padding:3px 10px; border-radius:3px; background:#141414; color:#888888; border:1px solid #3a3a3a; font-weight:600;"
             )
             self.lbl_hw.setText("")
             self.btn_disconnect.setEnabled(False)
@@ -721,9 +775,7 @@ class OpenJbdWindow(QMainWindow):
             )
         elif tag == "eeprom_write":
             self._busy = False
-            QMessageBox.information(
-                self, "Success", f"Written {len(res['written'])} parameter(s) to EEPROM."
-            )
+            QMessageBox.information(self, "OpenJBD", tr(self.lang, "saved_ok"))
             self.on_read_eeprom()
         elif tag == "raw":
             self._busy = False
@@ -749,22 +801,22 @@ class OpenJbdWindow(QMainWindow):
     def _apply_snapshot(self, snap: dict[str, Any]) -> None:
         self.last_snap = snap
         b = snap["basic"]
-        self.lbl_conn.setText("Connected")
+        self.lbl_conn.setText(tr(self.lang, "connected"))
         self.lbl_conn.setStyleSheet(
-            "padding:3px 10px; border-radius:10px; background:#163322; color:#56d364; font-weight:600;"
+            "padding:3px 10px; border-radius:3px; background:#0e2412; color:#6fd966; border:1px solid #478a41; font-weight:600;"
         )
         self.lbl_hw.setText(f"{snap.get('hardware') or snap['name']} • SW {b['software_version']}")
         self.btn_disconnect.setEnabled(True)
 
         self.m_voltage.setText(f"{b['voltage_v']:.2f} V")
-        self.s_cells.setText(
-            f"{b['cell_count']}S • min {snap['cell_min_v']:.3f}V • max {snap['cell_max_v']:.3f}V • Δ {snap['cell_delta_mv']} mV"
+        self.t_cells_box.setText(
+            f"{tr(self.lang, 'cell_voltages')}  ({b['cell_count']}S)  •  Δ {snap['cell_delta_mv']} mV  •  min {snap['cell_min_v']:.3f}V  •  max {snap['cell_max_v']:.3f}V"
         )
         self.m_current.setText(f"{b['current_a']:+.2f} A")
-        self.s_power.setText(f"{b['power_w']:+.1f} W")
+        self.s_power.setText(f"Power: {b['power_w']:+.1f} W")
         self.m_soc.setText(f"{b['rsoc_percent']} %")
         self.s_cap.setText(f"{b['remaining_ah']:.2f} / {b['nominal_ah']:.2f} Ah")
-        self.m_cycles.setText(str(b["cycles"]))
+        self.m_cycles.setText(f"Cycles: {b['cycles']}")
         self.s_date.setText(f"Mfg: {b['production_date']}")
 
         self.btn_chg_mos.setText(f"CHG: {'ON' if b['charge_mos_on'] else 'OFF'}")
@@ -779,11 +831,11 @@ class OpenJbdWindow(QMainWindow):
 
         self.m_temps.setText("  •  ".join(f"{t:.1f}°C" for t in b["temps_c"]) or "n/a")
         if b["protection_flags"]:
-            self.m_prot.setText(", ".join(b["protection_flags"]))
-            self.m_prot.setStyleSheet("font-size:15px; font-weight:700; color:#ff7b72;")
+            self.m_prot.setText(", ".join(tr_prot(self.lang, p) for p in b["protection_flags"]))
+            self.m_prot.setStyleSheet("font-size:15px; font-weight:700; color:#ff5555;")
         else:
-            self.m_prot.setText("OK (No active protections)")
-            self.m_prot.setStyleSheet("font-size:15px; font-weight:700; color:#56d364;")
+            self.m_prot.setText(tr(self.lang, "no_protections"))
+            self.m_prot.setStyleSheet("font-size:15px; font-weight:700; color:#6fd966;")
 
         self.chart.push(b["voltage_v"], b["current_a"])
 
@@ -816,26 +868,31 @@ class OpenJbdWindow(QMainWindow):
             groups.setdefault(r["section"], []).append(r)
 
         for section, regs in groups.items():
-            tbl = QTableWidget(len(regs), 5)
-            tbl.setHorizontalHeaderLabels([
-                tr(self.lang, "col_reg"),
-                tr(self.lang, "col_param"),
-                tr(self.lang, "col_value"),
-                tr(self.lang, "col_unit"),
-                tr(self.lang, "col_range"),
-            ])
-            tbl.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-            tbl.verticalHeader().setVisible(False)
-            for row, r in enumerate(regs):
-                for col, text in [
-                    (0, f"0x{r['reg']:02X}"),
-                    (1, r["label"]),
-                    (3, r["unit"]),
-                    (4, f"{r['min_val']} .. {r['max_val']}"),
-                ]:
-                    item = QTableWidgetItem(text)
-                    item.setFlags(Qt.ItemFlag.ItemIsEnabled)
-                    tbl.setItem(row, col, item)
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            host = QWidget()
+            vlay = QVBoxLayout(host)
+            vlay.setContentsMargins(0, 4, 0, 8)
+            vlay.setSpacing(0)
+
+            sec_bar = QLabel(tr(self.lang, f"sec_{section}"))
+            sec_bar.setObjectName("SectionBar")
+            vlay.addWidget(sec_bar)
+
+            for r in regs:
+                reg_label, reg_hint = tr_reg(self.lang, r["key"], r["label"])
+                row = QWidget()
+                row.setStyleSheet("border-bottom: 1px solid #161616;")
+                rlay = QHBoxLayout(row)
+                rlay.setContentsMargins(12, 4, 12, 4)
+                rlay.setSpacing(8)
+
+                lbl_name = QLabel(reg_label)
+                lbl_name.setStyleSheet("font-size:13px; color:#b8b8b8; border:none;")
+                if reg_hint:
+                    lbl_name.setToolTip(reg_hint)
+                rlay.addWidget(lbl_name, 1)
 
                 if r["value"] is not None:
                     if r["step"] >= 1 and r["codec"] in ("u16", "s16", "bitmask16"):
@@ -848,6 +905,10 @@ class OpenJbdWindow(QMainWindow):
                         spin.setSingleStep(r["step"])
                         spin.setRange(float(r["min_val"]), float(r["max_val"]))
                         spin.setValue(float(r["value"]))
+                    spin.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
+                    spin.setFixedWidth(100)
+                    if reg_hint:
+                        spin.setToolTip(reg_hint)
 
                     orig = r["value"]
                     key = r["key"]
@@ -855,19 +916,34 @@ class OpenJbdWindow(QMainWindow):
                     def on_changed(val: float, k: str = key, o: Any = orig, w: Any = spin) -> None:
                         if float(val) != float(o):
                             self.dirty_updates[k] = float(val)
-                            w.setStyleSheet("border: 1px solid #d29922;")
+                            w.setStyleSheet("border: 1px solid #d4b800; color:#ffd700;")
                         else:
                             self.dirty_updates.pop(k, None)
                             w.setStyleSheet("")
                         self.btn_write_eeprom.setEnabled(bool(self.dirty_updates))
 
                     spin.valueChanged.connect(on_changed)
-                    tbl.setCellWidget(row, 2, spin)
-            self.param_tabs.addTab(tbl, tr(self.lang, f"sec_{section}"))
+                    rlay.addWidget(spin)
+
+                unit_txt = r["unit"] or ""
+                meta_lbl = QLabel(unit_txt)
+                meta_lbl.setStyleSheet("font-size:12px; color:#888888; min-width:36px; border:none;")
+                rlay.addWidget(meta_lbl)
+                vlay.addWidget(row)
+
+            vlay.addStretch()
+            scroll.setWidget(host)
+            self.param_tabs.addTab(scroll, tr(self.lang, f"sec_{section}"))
 
         flags_page = QWidget()
         fl = QVBoxLayout(flags_page)
+        fl.setContentsMargins(0, 4, 0, 8)
+        func_bar = QLabel(tr(self.lang, "sec_Flags"))
+        func_bar.setObjectName("SectionBar")
+        fl.addWidget(func_bar)
+
         grid = QGridLayout()
+        grid.setContentsMargins(12, 8, 12, 8)
         func_reg = next((r for r in data["registers"] if r["key"] == "function_config"), None)
         ntc_reg = next((r for r in data["registers"] if r["key"] == "ntc_config"), None)
         self._func_mask = int(func_reg["raw"] or 0) if func_reg else 0
@@ -877,7 +953,13 @@ class OpenJbdWindow(QMainWindow):
             ("ntc", n) for n in data["ntc_flags"]
         ]
         for idx, (kind, item) in enumerate(all_toggles):
-            cb = QCheckBox(item["label"])
+            if kind == "func":
+                cb_label, cb_hint = tr_func(self.lang, item["key"], item["label"])
+            else:
+                cb_label, cb_hint = item["label"], tr(self.lang, "ntc_note")
+            cb = QCheckBox(cb_label)
+            if cb_hint:
+                cb.setToolTip(cb_hint)
             cb.setChecked(item["enabled"])
             bit = item["bit"]
 
@@ -900,12 +982,16 @@ class OpenJbdWindow(QMainWindow):
             cb.stateChanged.connect(on_toggle)
             grid.addWidget(cb, idx // 4, idx % 4)
         fl.addLayout(grid)
+        ntc_info = QLabel(tr(self.lang, "ntc_note"))
+        ntc_info.setWordWrap(True)
+        ntc_info.setStyleSheet("color: #888888; font-size: 12px; padding: 8px 12px;")
+        fl.addWidget(ntc_info)
         fl.addStretch()
         self.param_tabs.addTab(flags_page, tr(self.lang, "sec_Flags"))
 
     def on_export_json(self) -> None:
         if not self.eeprom_data:
-            QMessageBox.information(self, "OpenJBD", "Read EEPROM from BMS first.")
+            QMessageBox.information(self, "OpenJBD", tr(self.lang, "read_first"))
             return
         path, _ = QFileDialog.getSaveFileName(
             self, "Export EEPROM JSON", "jbd-eeprom-backup.json", "JSON (*.json)"

@@ -143,6 +143,47 @@ class JbdBleClient(private val context: Context) {
         return respPayload
     }
 
+    fun readEeprom(): Map<Int, Int> {
+        val rawRegs = mutableMapOf<Int, Int>()
+        for ((start, count) in JbdProtocol.EEPROM_BATCHES) {
+            val req = byteArrayOf(
+                ((start shr 8) and 0xFF).toByte(),
+                (start and 0xFF).toByte(),
+                count.toByte()
+            )
+            val resp = request(0xA5, 0xFA, req)
+            if (resp.size >= 3 + count * 2) {
+                for (i in 0 until count) {
+                    val hi = resp[3 + i * 2].toInt() and 0xFF
+                    val lo = resp[3 + i * 2 + 1].toInt() and 0xFF
+                    rawRegs[start + i] = (hi shl 8) or lo
+                }
+            }
+        }
+        return rawRegs
+    }
+
+    fun writeEeprom(updates: Map<Int, Int>) {
+        if (updates.isEmpty()) return
+        // Enter Factory Mode
+        request(0x5A, 0x00, byteArrayOf(0x56, 0x78))
+        try {
+            for ((reg, rawU16) in updates) {
+                val payload = byteArrayOf(
+                    ((reg shr 8) and 0xFF).toByte(),
+                    (reg and 0xFF).toByte(),
+                    0x01,
+                    ((rawU16 shr 8) and 0xFF).toByte(),
+                    (rawU16 and 0xFF).toByte()
+                )
+                request(0x5A, 0xFA, payload)
+            }
+        } finally {
+            // Exit Factory Mode
+            request(0x5A, 0x01, byteArrayOf(0x28, 0x28))
+        }
+    }
+
     fun disconnect() {
         gatt?.disconnect()
         gatt?.close()
