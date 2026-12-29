@@ -50,10 +50,17 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
         systemNavigationBarIconBrightness: isDashboard ? Brightness.light : Brightness.dark,
       ),
       child: PopScope(
-        canPop: !_drawerOpen,
+        canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && _drawerOpen) {
+          if (didPop) return;
+          if (_drawerOpen) {
             _scaffoldKey.currentState?.closeDrawer();
+          } else if (_pageIdx == 2 && _openParamSection != null) {
+            setState(() => _openParamSection = null);
+          } else if (_pageIdx != 0) {
+            setState(() => _pageIdx = 0);
+          } else {
+            c.onRootBack();
           }
         },
         child: Scaffold(

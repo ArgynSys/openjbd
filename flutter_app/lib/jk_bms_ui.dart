@@ -126,7 +126,17 @@ class _JkBmsShellState extends State<JkBmsShell> {
   Widget build(BuildContext context) {
     final c = widget.ctrl;
     final topPad = MediaQuery.paddingOf(context).top;
-    return Theme(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_tabIdx != 1) {
+          setState(() => _tabIdx = 1);
+        } else {
+          c.onRootBack();
+        }
+      },
+      child: Theme(
       data: ThemeData.dark(useMaterial3: true),
       child: Scaffold(
         backgroundColor: _bg,
@@ -220,6 +230,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
               ),
           ],
         ),
+      ),
       ),
       ),
     );

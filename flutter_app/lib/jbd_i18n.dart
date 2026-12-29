@@ -76,6 +76,7 @@ class JbdI18n {
       'tab_parameter': 'Parameter',
       'tab_ble': 'BLE',
       'tab_ui_about': 'UI / About',
+      'press_back_again': 'Press Back again to exit',
     },
     'ru': {
       'scan': 'Найти BMS',
@@ -147,6 +148,7 @@ class JbdI18n {
       'tab_parameter': 'Параметры',
       'tab_ble': 'BLE',
       'tab_ui_about': 'Вид / О нас',
+      'press_back_again': 'Нажмите «Назад» ещё раз для выхода',
     },
     'zh': {
       'scan': '扫描',
@@ -217,6 +219,7 @@ class JbdI18n {
       'tab_parameter': '参数',
       'tab_ble': '蓝牙',
       'tab_ui_about': '界面/关于',
+      'press_back_again': '再按一次返回键退出',
     },
   };
 
