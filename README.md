@@ -6,6 +6,7 @@ Open-source JBD BMS software for monitoring and configuring JBD / XiaoXiang Smar
 [![MIT license](https://img.shields.io/github/license/ArgynSys/openjbd)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20Linux%20%7C%20Windows-3978C5)](#supported-platforms)
 [![CI](https://github.com/ArgynSys/openjbd/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ArgynSys/openjbd/actions/workflows/build.yml)
+[![Boosty](https://img.shields.io/badge/Support-Boosty-F15F2C?logo=boosty&logoColor=white)](https://boosty.to/argynsys/donate)
 
 [English](#english) | [Русский](#русский)
 
