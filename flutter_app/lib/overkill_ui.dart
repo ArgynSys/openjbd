@@ -369,7 +369,7 @@ class _OverkillShellState extends State<OverkillShell> {
             ),
 
             // Alarms
-            _titleBar('Alarms'),
+            _titleBar(t('protections')),
             if (b != null && b.protections.isNotEmpty)
               for (final p in b.protections)
                 Container(
@@ -482,9 +482,9 @@ class _OverkillShellState extends State<OverkillShell> {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: _border),
                 ),
-                child: const Text(
-                  'no connected BMS',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white70),
+                child: Text(
+                  t('tap_scan'),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white70),
                 ),
               ),
             ),

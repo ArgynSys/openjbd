@@ -79,7 +79,7 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: Color(0xFF1A1A1A),
+          systemNavigationBarColor: Color(0xFF333333),
           systemNavigationBarIconBrightness: Brightness.light,
         ),
       AppStyle.xiaoxiangClassic => const SystemUiOverlayStyle(

@@ -23,13 +23,13 @@ class _JkBmsShellState extends State<JkBmsShell> {
   int _tabIdx = 1; // 0: Status, 1: Home, 2: Settings, 3: UI / About
 
   static const _bg = Color(0xFF000000);
-  static const _topBar = Color(0xFF0E1A1A);
-  static const _card = Color(0xFF222222);
-  static const _bottomBar = Color(0xFF1A1A1A);
-  static const _green = Color(0xFF2EE64B);
-  static const _blue = Color(0xFF4DA6FF);
-  static const _red = Color(0xFFFF4D4D);
-  static const _amber = Color(0xFFB37400);
+  static const _topBar = Color(0xFF122029);
+  static const _card = Color(0xFF2F2F2F);
+  static const _bottomBar = Color(0xFF333333);
+  static const _green = Color(0xFF19FF01);
+  static const _blue = Color(0xFF95CDFC);
+  static const _red = Color(0xFFFF1616);
+  static const _amber = Color(0xFFF6A826);
   static const _muted = Color(0xFF9E9E9E);
 
   void Function(void Function())? _bleModalSetState;
@@ -185,21 +185,46 @@ class _JkBmsShellState extends State<JkBmsShell> {
           ],
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _tabIdx,
-        onTap: (i) => setState(() => _tabIdx = i),
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: _bottomBar,
-        selectedItemColor: _green,
-        unselectedItemColor: _muted,
-        selectedFontSize: 11,
-        unselectedFontSize: 11,
-        items: [
-          BottomNavigationBarItem(icon: const Icon(Icons.tune), label: t('cells')),
-          BottomNavigationBarItem(icon: const Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(icon: const Icon(Icons.settings_outlined), label: 'Settings'),
-          BottomNavigationBarItem(icon: const Icon(Icons.info_outline), label: 'UI / About'),
-        ],
+      bottomNavigationBar: Container(
+        color: _bottomBar,
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: Row(
+          children: [
+            for (final (idx, icon, label) in [
+              (0, Icons.tune, t('cells')),
+              (1, Icons.home_outlined, 'Home'),
+              (2, Icons.settings_outlined, 'Settings'),
+              (3, Icons.info_outline, 'About'),
+            ])
+              Expanded(
+                child: InkWell(
+                  onTap: () => setState(() => _tabIdx = idx),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 8),
+                      Icon(icon, size: 22, color: _tabIdx == idx ? _green : _muted),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: _tabIdx == idx ? _green : _muted,
+                          fontWeight: _tabIdx == idx ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        height: 3,
+                        width: double.infinity,
+                        color: _tabIdx == idx ? _green : Colors.transparent,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
       ),
     );
