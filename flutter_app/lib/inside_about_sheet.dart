@@ -117,9 +117,11 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
       ),
     ];
 
-    return Container(
-      color: const Color(0xFF0D0F12),
-      child: ListView(
+    return Theme(
+      data: ThemeData.dark(useMaterial3: true),
+      child: Container(
+        color: const Color(0xFF0D0F12),
+        child: ListView(
         controller: widget.scrollController,
         padding: const EdgeInsets.all(14),
         children: [
@@ -182,14 +184,20 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               for (final (code, label) in JbdI18n.languages)
                 ChoiceChip(
                   label: Text(label),
                   selected: c.lang == code,
+                  backgroundColor: const Color(0xFF171A1F),
                   selectedColor: const Color(0xFFD4B800).withValues(alpha: 0.25),
+                  checkmarkColor: const Color(0xFFD4B800),
+                  side: BorderSide(
+                    color: c.lang == code ? const Color(0xFFD4B800) : const Color(0xFF2E343D),
+                  ),
                   labelStyle: TextStyle(
-                    color: c.lang == code ? const Color(0xFFD4B800) : Colors.white70,
+                    color: c.lang == code ? const Color(0xFFD4B800) : Colors.white,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => c.onLangChanged(code),
@@ -405,6 +413,7 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

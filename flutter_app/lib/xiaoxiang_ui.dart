@@ -173,33 +173,47 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
               Row(
                 children: [
                   Text(t('protections'), style: const TextStyle(fontWeight: FontWeight.w700, color: _text)),
-                  const Spacer(),
-                  Text(
-                    b == null
-                        ? '--'
-                        : (b.protections.isEmpty
-                            ? t('no_prot')
-                            : b.protections.map((x) => JbdI18n.trProt(c.lang, x)).join(', ')),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: b == null ? _muted : (b.protections.isEmpty ? Colors.green : Colors.red),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      b == null
+                          ? '--'
+                          : (b.protections.isEmpty
+                              ? t('no_prot')
+                              : b.protections.map((x) => JbdI18n.trProt(c.lang, x)).join(', ')),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: b == null ? _muted : (b.protections.isEmpty ? Colors.green : Colors.red),
+                      ),
                     ),
                   ),
                 ],
               ),
               const Divider(height: 18),
-              Row(
-                children: [
-                  Text(t('temps'), style: const TextStyle(fontWeight: FontWeight.w700, color: _text)),
-                  const Spacer(),
-                  Text(
-                    b == null || b.tempsC.isEmpty
-                        ? '--'
-                        : b.tempsC.map((v) => '${v.toStringAsFixed(1)}°C').join('  |  '),
-                    style: const TextStyle(fontFamily: 'monospace', color: _text),
-                  ),
-                ],
-              ),
+              Text(t('temps'), style: const TextStyle(fontWeight: FontWeight.w700, color: _text)),
+              const SizedBox(height: 6),
+              b == null || b.tempsC.isEmpty
+                  ? const Text('--', style: TextStyle(fontFamily: 'monospace', color: _muted))
+                  : Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        for (var i = 0; i < b.tempsC.length; i++)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: _bg,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: _divider),
+                            ),
+                            child: Text(
+                              'T${i + 1}: ${b.tempsC[i].toStringAsFixed(1)}°C',
+                              style: const TextStyle(fontFamily: 'monospace', fontSize: 13, fontWeight: FontWeight.w600, color: _text),
+                            ),
+                          ),
+                      ],
+                    ),
             ],
           ),
         ),

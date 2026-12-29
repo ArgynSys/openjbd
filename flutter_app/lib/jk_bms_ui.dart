@@ -257,18 +257,19 @@ class _JkBmsShellState extends State<JkBmsShell> {
         // Dual-ring gauge with '0' and '100' labels
         Center(
           child: SizedBox(
-            width: 224,
-            height: 224,
+            width: 236,
+            height: 236,
             child: CustomPaint(
               painter: _JkGaugePainter(fraction: (soc / 100.0).clamp(0.0, 1.0)),
-              child: Center(
+              child: Align(
+                alignment: const Alignment(0, -0.14),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       '$soc%',
                       style: TextStyle(
-                        fontSize: 44,
+                        fontSize: 42,
                         fontWeight: FontWeight.w700,
                         color: soc < 25 ? const Color(0xFFFF9F1C) : _green,
                       ),
@@ -705,22 +706,22 @@ class _JkGaugePainter extends CustomPainter {
         ..strokeWidth = 1.5,
     );
 
-    // Draw '0' and '100' labels near inner arc ends
+    // Draw '0' and '100' labels below inner arc ends, clear of center pills
     final cx = size.width / 2;
     final cy = size.height / 2;
-    final rLbl = (size.width / 2) - 34;
+    final rLbl = (size.width / 2) - 24;
     void drawLbl(String txt, double ang) {
       final tp = TextPainter(
-        text: TextSpan(text: txt, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+        text: TextSpan(text: txt, style: const TextStyle(color: Colors.white60, fontSize: 10, fontWeight: FontWeight.w600)),
         textDirection: TextDirection.ltr,
       )..layout();
       final dx = cx + math.cos(ang) * rLbl - tp.width / 2;
-      final dy = cy + math.sin(ang) * rLbl - tp.height / 2;
+      final dy = cy + math.sin(ang) * rLbl - tp.height / 2 + 12;
       tp.paint(canvas, Offset(dx, dy));
     }
 
-    drawLbl('0', startAngle);
-    drawLbl('100', startAngle + sweepTotal);
+    drawLbl('0', startAngle - 0.08);
+    drawLbl('100', startAngle + sweepTotal + 0.08);
   }
 
   @override

@@ -279,7 +279,7 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
                   ),
                   child: Row(
                     children: [
-                      _fourCol(t('sec_Capacity'), b?.nominalAh.toStringAsFixed(1) ?? '-'),
+                      _fourCol('Capacity (Ah)', b?.nominalAh.toStringAsFixed(1) ?? '-'),
                       _fourCol(t('power'), b != null ? '${b.powerW.toStringAsFixed(1)}W' : '-'),
                       _fourCol('V Range', c.cells.isEmpty ? '-' : '${minV.toStringAsFixed(2)}~${maxV.toStringAsFixed(2)}'),
                       _fourCol('Diff', c.cells.isEmpty ? '-' : '${diffMv.toStringAsFixed(0)}mV'),
