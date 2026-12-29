@@ -105,7 +105,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
                   Expanded(
                     child: Center(
                       child: Text(
-                        c.ble.isConnected ? '${c.hw ?? 'JBD'} • SW ${c.basic?.swVersion ?? ''}' : 'OpenJBD (Tap BT)',
+                        c.ble.isConnected ? '${c.hw ?? 'JBD'} • SW ${c.basic?.swVersion ?? ''}' : 'OpenJBD',
                         style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500),
                       ),
                     ),

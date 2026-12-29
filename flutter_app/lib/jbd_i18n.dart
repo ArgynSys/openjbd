@@ -17,7 +17,7 @@ class JbdI18n {
       'tab_service': 'Service & Console',
       'read_eeprom': 'Read Settings',
       'save_eeprom': 'Save to BMS',
-      'no_prot': 'Normal (no active protections)',
+      'no_prot': 'Normal',
       'temps': 'Temperature Sensors',
       'protections': 'Protection Status',
       'cells': 'Cell Voltages',
@@ -45,23 +45,22 @@ class JbdI18n {
           'Uncheck unused temperature sensors. An open sensor reads -30 °C and blocks charging; a shorted sensor reads +150 °C and triggers overtemp cutoff.',
       'confirm_save': 'Save %d changed setting(s) to BMS EEPROM?',
       'saved_ok': 'Settings saved to BMS.',
-      'tap_scan': 'Click Scan to find your JBD BMS.',
+      'tap_scan': 'No BMS connected',
       'theme_xiaoxiang': 'XiaoXiang',
       'theme_overkill': 'Overkill Dark',
-      'ui_and_about': 'UI Skin & About',
-      'pick_ui_title': 'Interface Skin (saved automatically)',
+      'ui_and_about': 'Interface & About',
+      'pick_ui_title': 'Appearance',
       'pick_lang_title': 'Language',
-      'inside_out_title': 'BMS Inside-Out: Protocol, Registers & Raw HEX',
+      'inside_out_title': 'Protocol & EEPROM',
       'inside_out_desc':
           'Frames: DD [A5 read / 5A write] [CMD] [LEN] [DATA] [CRC16] 77\n'
-          'GATT UUID: ff00 / ff01 (notify) / ff02 (write) — alt ffe0/ffe1\n'
-          'EEPROM writes enter Factory Mode (56 78), write 0xFA, then exit (28 28).',
-      'about_title': 'About OpenJBD',
+          'GATT: ff00 / ff01 (notify) / ff02 (write) — alt ffe0/ffe1\n'
+          'EEPROM write: 56 78 → 0xFA → 28 28',
+      'about_title': 'OpenJBD',
       'about_body':
-          'Author: ArgynSys (github.com/ArgynSys/openjbd). Hardware-tested on a live 16S pack (SP17S005P17S40A, SW 3.8).\n\n'
-          'Why I built this: newer official XiaoXiang builds hid most battery settings, and old modded APKs from forums sometimes mix up EEPROM register addresses. '
-          'OpenJBD turns JBD BMS inside out — all 56 registers, scaling factors, and checksums were checked straight against the official app. '
-          'One clean core with no cloud, accounts, or telemetry, and you can switch between the UI you already know in one tap: Overkill Solar, JK BMS, XiaoXiang 3.1 Classic, or modern XiaoXiang.',
+          'Open-source JBD / XiaoXiang BMS client by ArgynSys. Tested on 16S SP17S005P17S40A (SW 3.8).\n\n'
+          'All 56 EEPROM registers, scaling factors, and CRC16 frames verified directly against the official app. '
+          'No cloud, accounts, or telemetry.',
       'export_backup': 'Export JSON',
       'import_backup': 'Import JSON',
     },
@@ -76,7 +75,7 @@ class JbdI18n {
       'tab_service': 'Сервис и консоль',
       'read_eeprom': 'Прочитать настройки',
       'save_eeprom': 'Сохранить в BMS',
-      'no_prot': 'Всё в норме (защиты не сработали)',
+      'no_prot': 'Норма',
       'temps': 'Датчики температуры',
       'protections': 'Состояние защиты',
       'cells': 'Напряжение ячеек',
@@ -104,23 +103,22 @@ class JbdI18n {
           'Отключите неиспользуемые датчики температуры. Обрыв датчика показывает -30 °C и блокирует заряд; КЗ даёт +150 °C и включает защиту от перегрева.',
       'confirm_save': 'Записать изменённые настройки (%d шт.) в память BMS (EEPROM)?',
       'saved_ok': 'Настройки сохранены в BMS.',
-      'tap_scan': 'Нажмите «Найти BMS» для поиска по Bluetooth.',
+      'tap_scan': 'BMS не подключена',
       'theme_xiaoxiang': 'XiaoXiang',
       'theme_overkill': 'Overkill Dark',
-      'ui_and_about': 'Интерфейс и О проекте',
-      'pick_ui_title': 'Выбор интерфейса (запоминается автоматически)',
-      'pick_lang_title': 'Язык интерфейса и подсказок',
-      'inside_out_title': 'BMS наизнанку: протокол, регистры и HEX',
+      'ui_and_about': 'Вид и о программе',
+      'pick_ui_title': 'Внешний вид',
+      'pick_lang_title': 'Язык',
+      'inside_out_title': 'Протокол и EEPROM',
       'inside_out_desc':
           'Фрейм: DD [A5 чтение / 5A запись] [CMD] [LEN] [DATA] [CRC16] 77\n'
-          'GATT UUID: ff00 / ff01 (notify) / ff02 (write) — запасной ffe0/ffe1\n'
-          'Запись в EEPROM: Factory Mode (56 78) → 0xFA → выход (28 28).',
-      'about_title': 'О проекте OpenJBD',
+          'GATT: ff00 / ff01 (notify) / ff02 (write) — запасной ffe0/ffe1\n'
+          'Запись EEPROM: 56 78 → 0xFA → 28 28',
+      'about_title': 'OpenJBD',
       'about_body':
-          'Автор: ArgynSys (github.com/ArgynSys/openjbd). Проверено на реальной сборке 16S (SP17S005P17S40A, прошивка 3.8).\n\n'
-          'Зачем это сделано: в новых версиях официального приложения XiaoXiang большую часть настроек спрятали, а в старых модах с форумов иногда перепутаны адреса регистров EEPROM — можно случайно записать порог не туда. '
-          'OpenJBD выворачивает JBD BMS наизнанку: все 56 регистров, коэффициенты пересчёта и формулы контрольных сумм сверены напрямую с кодом официального приложения. '
-          'Внутри одно проверенное ядро без облаков, аккаунтов и телеметрии, а снаружи можно в один клик включить тот интерфейс, к которому вы привыкли — Overkill Solar, JK BMS, классический XiaoXiang 3.1 или новый XiaoXiang.',
+          'Открытый клиент для JBD / XiaoXiang BMS от ArgynSys. Проверено на 16S SP17S005P17S40A (SW 3.8).\n\n'
+          'Все 56 регистров EEPROM, коэффициенты и CRC16 сверены с официальным приложением. '
+          'Без облака, аккаунтов и телеметрии.',
       'export_backup': 'Экспорт JSON',
       'import_backup': 'Импорт JSON',
     },
@@ -135,7 +133,7 @@ class JbdI18n {
       'tab_service': '维护与控制台',
       'read_eeprom': '读取设置',
       'save_eeprom': '保存到 BMS',
-      'no_prot': '正常（无保护触发）',
+      'no_prot': '正常',
       'temps': '温度传感器',
       'protections': '保护状态',
       'cells': '电芯电压',
@@ -162,23 +160,22 @@ class JbdI18n {
       'ntc_note': '请取消勾选未接的温控探头。探头开路会显示 -30 °C 并禁止充电；短路会显示 +150 °C 并触发高温保护。',
       'confirm_save': '确定将 %d 项修改写入 BMS 存储器 (EEPROM) 吗？',
       'saved_ok': '设置已保存到 BMS。',
-      'tap_scan': '点击“扫描”查找 BMS 设备。',
+      'tap_scan': '未连接 BMS',
       'theme_xiaoxiang': 'XiaoXiang',
       'theme_overkill': 'Overkill Dark',
       'ui_and_about': '界面与关于',
-      'pick_ui_title': '界面风格（自动保存）',
+      'pick_ui_title': '外观',
       'pick_lang_title': '语言',
-      'inside_out_title': 'BMS 底层协议与寄存器',
+      'inside_out_title': '协议与 EEPROM',
       'inside_out_desc':
           '帧格式：DD [A5 读 / 5A 写] [CMD] [LEN] [DATA] [CRC16] 77\n'
-          'GATT UUID：ff00 / ff01 (notify) / ff02 (write)，兼容 ffe0/ffe1\n'
-          '写入 EEPROM：进入工厂模式 (56 78) → 0xFA → 退出 (28 28)。',
-      'about_title': '关于 OpenJBD',
+          'GATT：ff00 / ff01 (notify) / ff02 (write)，兼容 ffe0/ffe1\n'
+          '写入 EEPROM：56 78 → 0xFA → 28 28',
+      'about_title': 'OpenJBD',
       'about_body':
-          '作者：ArgynSys (github.com/ArgynSys/openjbd)。已在真实 16S 电池包 (SP17S005P17S40A，固件 3.8) 上验证。\n\n'
-          '开发初衷：新版官方小象电动隐藏了大部分参数设置，而论坛旧改版有时会弄错 EEPROM 寄存器地址。'
-          'OpenJBD 直接核对官方应用的全部 56 个寄存器、换算系数与校验公式。'
-          '无云端、无账号、无遥测，可一键切换并记住你习惯的界面：Overkill Solar、JK BMS、经典小象 3.1 或新版小象。',
+          '由 ArgynSys 开发的开源 JBD / 小象 BMS 工具。已在 16S SP17S005P17S40A（固件 3.8）实测。\n\n'
+          '全部 56 个 EEPROM 寄存器、换算系数与 CRC16 校验均对照官方应用核实。'
+          '无云端、无账号、无遥测。',
       'export_backup': '导出 JSON',
       'import_backup': '导入 JSON',
     },

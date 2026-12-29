@@ -29,8 +29,8 @@ void main() {
     // Default skin is Overkill Solar
     expect(find.textContaining('OpenJBD'), findsWidgets);
 
-    // Open UI / About hub via Overkill UI pill
-    await tester.tap(find.textContaining('UI: Overkill Solar').first);
+    // Open UI / About hub via Overkill skin pill
+    await tester.tap(find.textContaining('Overkill Solar').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('ArgynSys'), findsWidgets);
 
@@ -49,10 +49,10 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('ui_style'), AppStyle.xiaoxiangClassic.name);
 
-    // Open UI modal from XiaoXiang 3.1 and switch to XiaoXiang Modern
+    // Open UI modal from XiaoXiang 3.1 and switch to XiaoXiang
     await tester.tap(find.text('UI').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('XiaoXiang Modern').first);
+    await tester.tap(find.text('XiaoXiang').first);
     await tester.pumpAndSettle();
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('ui_style'), AppStyle.xiaoxiang.name);

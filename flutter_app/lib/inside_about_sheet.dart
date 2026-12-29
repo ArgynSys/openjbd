@@ -86,35 +86,11 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
     final c = widget.ctrl;
     const repoUrl = 'https://github.com/ArgynSys/openjbd';
 
-    final skins = <(AppStyle, String, String, Color, Color)>[
-      (
-        AppStyle.overkill,
-        'Overkill Solar',
-        'OLED #000 + Gold',
-        const Color(0xFF000000),
-        const Color(0xFFD4B800),
-      ),
-      (
-        AppStyle.jkBms,
-        'JK BMS',
-        'Dual Ring + Pills',
-        const Color(0xFF0E1A1A),
-        const Color(0xFF2EE64B),
-      ),
-      (
-        AppStyle.xiaoxiangClassic,
-        'XiaoXiang 3.1',
-        'Classic Gauge + Drawer',
-        const Color(0xFF1E75AD),
-        const Color(0xFF00FFFF),
-      ),
-      (
-        AppStyle.xiaoxiang,
-        'XiaoXiang Modern',
-        'Light Cyan + Drilldown',
-        const Color(0xFF00BCE4),
-        Colors.white,
-      ),
+    final skins = <(AppStyle, String, Color, Color)>[
+      (AppStyle.overkill, 'Overkill Solar', const Color(0xFF000000), const Color(0xFFD4B800)),
+      (AppStyle.jkBms, 'JK BMS', const Color(0xFF0E1A1A), const Color(0xFF2EE64B)),
+      (AppStyle.xiaoxiangClassic, 'XiaoXiang 3.1', const Color(0xFF1E75AD), const Color(0xFF00FFFF)),
+      (AppStyle.xiaoxiang, 'XiaoXiang', const Color(0xFF00BCE4), Colors.white),
     ];
 
     return Theme(
@@ -122,61 +98,60 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
       child: Container(
         color: const Color(0xFF0D0F12),
         child: ListView(
-        controller: widget.scrollController,
-        padding: const EdgeInsets.all(14),
-        children: [
-          // 1. UI Skin selector
-          Text(t('pick_ui_title'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final (style, name, sub, bg, accent) in skins)
-                InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () {
-                    c.onStyleChanged(style);
-                    widget.onStylePicked?.call();
-                  },
-                  child: Container(
-                    width: 170,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF171A1F),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: c.style == style ? accent : const Color(0xFF2E343D),
-                        width: c.style == style ? 2 : 1,
+          controller: widget.scrollController,
+          padding: const EdgeInsets.all(14),
+          children: [
+            // 1. UI Skin selector
+            Text(t('pick_ui_title'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final (style, name, bg, accent) in skins)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () {
+                      c.onStyleChanged(style);
+                      widget.onStylePicked?.call();
+                    },
+                    child: Container(
+                      width: 170,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF171A1F),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: c.style == style ? accent : const Color(0xFF2E343D),
+                          width: c.style == style ? 2 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: bg,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: accent, width: 2),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              name,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (c.style == style) Icon(Icons.check, color: accent, size: 16),
+                        ],
                       ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                color: bg,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: accent, width: 2),
-                              ),
-                            ),
-                            const Spacer(),
-                            if (c.style == style) Icon(Icons.check_circle, color: accent, size: 18),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
-                        Text(sub, style: const TextStyle(color: Color(0xFF9AA2AD), fontSize: 11)),
-                      ],
-                    ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
 
           const SizedBox(height: 16),
           // 2. Language selector

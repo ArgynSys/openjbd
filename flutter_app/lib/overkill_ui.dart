@@ -85,7 +85,7 @@ class _OverkillShellState extends State<OverkillShell> {
             const Icon(ExtractedIcons.skin, size: 12, color: _gold),
             const SizedBox(width: 4),
             Text(
-              'UI: ${c.styleLabel} ▾',
+              '${c.styleLabel} ▾',
               style: const TextStyle(fontSize: 11, color: _gold, fontWeight: FontWeight.w600),
             ),
           ],
