@@ -101,19 +101,27 @@ class _OverkillShellState extends State<OverkillShell> {
       data: ThemeData.dark(useMaterial3: true),
       child: Scaffold(
         backgroundColor: _bg,
-      body: SafeArea(
-        child: IndexedStack(
-          index: _tabIdx,
-          children: [
-            _buildDevicesPage(c),
-            _buildHomePage(c),
-            _buildSettingsPage(c),
-            _buildServicePage(c),
-            _buildToolboxPage(),
-            InsideOutHubView(ctrl: c),
-          ],
+        body: SafeArea(
+          child: Column(
+            children: [
+              if (c.busy)
+                const LinearProgressIndicator(minHeight: 2, color: _gold, backgroundColor: _bg),
+              Expanded(
+                child: IndexedStack(
+                  index: _tabIdx,
+                  children: [
+                    _buildDevicesPage(c),
+                    _buildHomePage(c),
+                    _buildSettingsPage(c),
+                    _buildServicePage(c),
+                    _buildToolboxPage(),
+                    InsideOutHubView(ctrl: c),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: _bg,
@@ -526,10 +534,17 @@ class _OverkillShellState extends State<OverkillShell> {
         Expanded(
           child: c.rawEeprom.isEmpty
               ? Center(
-                  child: Text(
-                    c.ble.isConnected ? t('read_eeprom') : 'no connected BMS',
-                    style: const TextStyle(fontSize: 18, color: _muted),
-                  ),
+                  child: c.ble.isConnected
+                      ? OutlinedButton.icon(
+                          onPressed: c.busy ? null : c.onReadEeprom,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _gold,
+                            side: const BorderSide(color: _gold),
+                          ),
+                          icon: const Icon(ExtractedIcons.download, size: 16),
+                          label: Text(t('read_eeprom')),
+                        )
+                      : Text(t('tap_scan'), style: const TextStyle(fontSize: 16, color: _muted)),
                 )
               : ListView(
                   children: [
@@ -550,7 +565,7 @@ class _OverkillShellState extends State<OverkillShell> {
 
   Widget _topIconBtn(IconData icon, String label, VoidCallback? onTap, {bool invert = false}) {
     final disabled = onTap == null;
-    final fg = disabled ? const Color(0xFF444444) : (invert ? Colors.black : _gold);
+    final fg = disabled ? const Color(0xFF6B6B6B) : (invert ? Colors.black : _gold);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(4),

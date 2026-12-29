@@ -32,52 +32,99 @@ class _JkBmsShellState extends State<JkBmsShell> {
   static const _amber = Color(0xFFB37400);
   static const _muted = Color(0xFF9E9E9E);
 
+  void Function(void Function())? _bleModalSetState;
+
   String t(String k) => JbdI18n.tr(widget.ctrl.lang, k);
+
+  @override
+  void didUpdateWidget(covariant JkBmsShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final refresh = _bleModalSetState;
+    if (refresh != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _bleModalSetState != null) {
+          _bleModalSetState?.call(() {});
+        }
+      });
+    }
+  }
 
   void _showBleModal(BmsController c) {
     if (!c.scanning && c.devices.isEmpty) c.onToggleScan();
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: _card,
-      builder: (_) => StatefulBuilder(
-        builder: (ctx, setModalState) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(t('scan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-              trailing: TextButton(
-                onPressed: () {
-                  c.onToggleScan();
-                  setModalState(() {});
-                },
-                child: Text(c.scanning ? 'Stop' : t('scan'), style: const TextStyle(color: _green)),
-              ),
-            ),
-            const Divider(height: 1, color: Colors.white12),
-            SizedBox(
-              height: 260,
-              child: c.devices.isEmpty
-                  ? Center(child: Text(c.statusMsg, style: const TextStyle(color: _muted)))
-                  : ListView.builder(
-                      itemCount: c.devices.length,
-                      itemBuilder: (_, i) {
-                        final d = c.devices[i];
-                        return ListTile(
-                          leading: const Icon(Icons.bluetooth, color: _green),
-                          title: Text(d.name ?? '(unnamed)', style: const TextStyle(color: Colors.white)),
-                          subtitle: Text('${d.deviceId} • ${d.rssi ?? '--'} dBm', style: const TextStyle(color: _muted)),
-                          onTap: () {
-                            Navigator.pop(ctx);
-                            c.onConnectDevice(d.deviceId);
-                          },
-                        );
-                      },
+      builder: (_) => Theme(
+        data: ThemeData.dark(useMaterial3: true),
+        child: StatefulBuilder(
+          builder: (ctx, setModalState) {
+            _bleModalSetState = setModalState;
+            final cur = widget.ctrl;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: Text(
+                    cur.scanning ? 'Scanning...' : t('scan'),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                  ),
+                  trailing: TextButton(
+                    onPressed: () {
+                      cur.onToggleScan();
+                      setModalState(() {});
+                    },
+                    child: Text(cur.scanning ? 'Stop' : t('scan'), style: const TextStyle(color: _green)),
+                  ),
+                ),
+                if (cur.ble.isConnected)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.link_off, color: _red),
+                    title: Text(
+                      '${t('disconnect')} (${cur.hw ?? cur.ble.deviceId ?? ''})',
+                      style: const TextStyle(color: _red, fontWeight: FontWeight.w600),
                     ),
-            ),
-          ],
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      cur.onDisconnect();
+                    },
+                  ),
+                if (cur.scanning)
+                  const LinearProgressIndicator(minHeight: 2, color: _green, backgroundColor: Colors.white12),
+                const Divider(height: 1, color: Colors.white12),
+                SizedBox(
+                  height: 260,
+                  child: cur.devices.isEmpty
+                      ? Center(child: Text(cur.statusMsg, style: const TextStyle(color: _muted)))
+                      : ListView.builder(
+                          itemCount: cur.devices.length,
+                          itemBuilder: (_, i) {
+                            final d = cur.devices[i];
+                            final isConn = cur.ble.isConnected && cur.ble.deviceId == d.deviceId;
+                            return ListTile(
+                              leading: Icon(
+                                isConn ? Icons.bluetooth_connected : Icons.bluetooth,
+                                color: isConn ? _green : Colors.white70,
+                              ),
+                              title: Text(d.name ?? '(unnamed)', style: const TextStyle(color: Colors.white)),
+                              subtitle: Text(
+                                '${d.deviceId} • ${d.rssi ?? '--'} dBm',
+                                style: const TextStyle(color: _muted),
+                              ),
+                              onTap: () {
+                                Navigator.pop(ctx);
+                                cur.onConnectDevice(d.deviceId);
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
+            );
+          },
         ),
       ),
-    );
+    ).whenComplete(() => _bleModalSetState = null);
   }
 
   @override
@@ -122,6 +169,8 @@ class _JkBmsShellState extends State<JkBmsShell> {
                 ],
               ),
             ),
+            if (c.busy)
+              const LinearProgressIndicator(minHeight: 2, color: _green, backgroundColor: _topBar),
             Expanded(
               child: IndexedStack(
                 index: _tabIdx,

@@ -66,14 +66,22 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
             ),
           ],
         ),
-        body: IndexedStack(
-          index: _tabIdx,
+        body: Column(
           children: [
-            _buildRtPage(c),
-            _buildControlPage(c),
-            _buildParameterPage(c),
-            _buildDevicesPage(c),
-            InsideOutHubView(ctrl: c),
+            if (c.busy)
+              const LinearProgressIndicator(minHeight: 2, color: _cyan, backgroundColor: _bg),
+            Expanded(
+              child: IndexedStack(
+                index: _tabIdx,
+                children: [
+                  _buildRtPage(c),
+                  _buildControlPage(c),
+                  _buildParameterPage(c),
+                  _buildDevicesPage(c),
+                  InsideOutHubView(ctrl: c),
+                ],
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: BottomNavigationBar(

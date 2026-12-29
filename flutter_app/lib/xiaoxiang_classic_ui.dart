@@ -68,18 +68,26 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
         backgroundColor: isDashboard ? const Color(0xFF0D4A8C) : _listBg,
         drawer: _buildDrawer(c),
         body: SafeArea(
-          child: IndexedStack(
-            index: _pageIdx,
+          child: Column(
             children: [
-              _buildDashboard(c),
-              _buildCellsPage(c),
-              _buildParamsPage(c),
-              _buildDevicesPage(c),
-              Column(
-                children: [
-                  _subHeader(c, t('ui_and_about')),
-                  Expanded(child: InsideOutHubView(ctrl: c)),
-                ],
+              if (c.busy)
+                const LinearProgressIndicator(minHeight: 2, color: Colors.white, backgroundColor: Color(0xFF0D4A8C)),
+              Expanded(
+                child: IndexedStack(
+                  index: _pageIdx,
+                  children: [
+                    _buildDashboard(c),
+                    _buildCellsPage(c),
+                    _buildParamsPage(c),
+                    _buildDevicesPage(c),
+                    Column(
+                      children: [
+                        _subHeader(c, t('ui_and_about')),
+                        Expanded(child: InsideOutHubView(ctrl: c)),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
