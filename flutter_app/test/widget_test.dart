@@ -107,6 +107,7 @@ void main() {
       'tab_parameter',
       'tab_ble',
       'tab_ui_about',
+      'press_back_again',
     ];
     const expected = {
       'en': [
@@ -121,6 +122,7 @@ void main() {
         'Parameter',
         'BLE',
         'UI / About',
+        'Press Back again to exit',
       ],
       'ru': [
         'Копировать',
@@ -134,6 +136,7 @@ void main() {
         'Параметры',
         'BLE',
         'Вид / О нас',
+        'Нажмите «Назад» ещё раз для выхода',
       ],
       'zh': [
         '复制',
@@ -147,6 +150,7 @@ void main() {
         '参数',
         '蓝牙',
         '界面/关于',
+        '再按一次返回键退出',
       ],
     };
 
@@ -223,5 +227,32 @@ void main() {
 
     expect(find.textContaining('Invalid JSON:'), findsOneWidget);
     expect(find.text('Apply'), findsOneWidget);
+  });
+
+  testWidgets('Back from secondary tab returns to Home and root back shows exit prompt', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'ui_style': AppStyle.overkill.name,
+      'ui_lang': 'ru',
+    });
+    await tester.pumpWidget(const OpenJbdApp());
+    await tester.pumpAndSettle();
+
+    // Switch to SETTINGS tab
+    await tester.tap(find.text('SETTINGS'));
+    await tester.pumpAndSettle();
+
+    // First Back from SETTINGS returns to HOME tab
+    final popScope = tester.widget<PopScope<Object?>>(
+      find.byWidgetPredicate((w) => w is PopScope).first,
+    );
+    expect(popScope.canPop, isFalse);
+    popScope.onPopInvokedWithResult?.call(false, null);
+    await tester.pumpAndSettle();
+    expect(find.text('BMS Info'), findsOneWidget);
+
+    // Back on HOME tab shows double-back exit SnackBar
+    popScope.onPopInvokedWithResult?.call(false, null);
+    await tester.pumpAndSettle();
+    expect(find.text('Нажмите «Назад» ещё раз для выхода'), findsOneWidget);
   });
 }

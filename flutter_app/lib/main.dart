@@ -37,6 +37,11 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
 
   final List<BleDevice> _devices = [];
   String? _selectedDeviceId;
+  String? _lastDeviceId;
+  String? _lastDeviceName;
+  bool _autoReconnectAttempted = false;
+  bool _autoReconnectSuppressed = false;
+  DateTime? _lastBackAt;
   bool _scanning = false;
   bool _busy = false;
   String _statusMsg = '';
@@ -141,6 +146,8 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       final prefs = await SharedPreferences.getInstance();
       final savedStyle = prefs.getString('ui_style');
       final savedLang = prefs.getString('ui_lang');
+      final savedDeviceId = prefs.getString('last_bms_id');
+      final savedDeviceName = prefs.getString('last_bms_name');
       if (!mounted) return;
       setState(() {
         if (savedStyle != null) {
@@ -153,9 +160,85 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
           _lang = savedLang;
           _statusMsg = JbdI18n.tr(_lang, 'tap_scan');
         }
+        if (savedDeviceId != null && savedDeviceId.isNotEmpty) {
+          _lastDeviceId = savedDeviceId;
+          _lastDeviceName = savedDeviceName;
+          _selectedDeviceId ??= savedDeviceId;
+        }
       });
       SystemChrome.setSystemUIOverlayStyle(_overlayStyleFor(_style));
+      if (_lastDeviceId != null && !_autoReconnectAttempted) {
+        _autoReconnectAttempted = true;
+        unawaited(_tryAutoConnect(_lastDeviceId!));
+      }
     } catch (_) {}
+  }
+
+  Future<void> _saveLastDevice(String deviceId, String? name) async {
+    _lastDeviceId = deviceId;
+    if (name != null && name.trim().isNotEmpty) {
+      _lastDeviceName = name.trim();
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('last_bms_id', deviceId);
+      if (_lastDeviceName != null && _lastDeviceName!.isNotEmpty) {
+        await prefs.setString('last_bms_name', _lastDeviceName!);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _tryAutoConnect(String targetId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (!mounted || _ble.isConnected || _autoReconnectSuppressed || _scanning) return;
+
+    final readinessError = await _ble.ensureReadyForScan();
+    if (!mounted || readinessError != null || _ble.isConnected || _autoReconnectSuppressed) {
+      return;
+    }
+
+    var matched = false;
+    await _scanSub?.cancel();
+    _scanSub = UniversalBle.scanStream.listen(
+      (dev) {
+        if (!mounted || _ble.isConnected || _autoReconnectSuppressed) return;
+        final existingIdx = _devices.indexWhere((d) => d.deviceId == dev.deviceId);
+        if (existingIdx < 0 && (_isJbdDevice(dev) || (dev.name?.trim().isNotEmpty ?? false))) {
+          setState(() {
+            _devices.add(dev);
+            _sortDevices();
+          });
+        }
+        if (!matched && dev.deviceId == targetId) {
+          matched = true;
+          unawaited(_connectDevice(targetId, isAuto: true));
+        }
+      },
+      onError: (_) {},
+    );
+
+    try {
+      if (mounted) setState(() => _scanning = true);
+      await UniversalBle.startScan();
+      _scanTimeoutTimer?.cancel();
+      _scanTimeoutTimer = Timer(const Duration(seconds: 6), () {
+        if (_scanning && !matched) {
+          _stopScan(statusText: JbdI18n.tr(_lang, 'tap_scan'));
+        }
+      });
+    } catch (_) {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  void _handleRootBack() {
+    final now = DateTime.now();
+    if (_lastBackAt != null && now.difference(_lastBackAt!) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBackAt = now;
+    _showNotice(JbdI18n.tr(_lang, 'press_back_again'));
   }
 
   Future<void> _setStyle(AppStyle s) async {
@@ -298,6 +381,11 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
 
   void _sortDevices() {
     _devices.sort((a, b) {
+      if (_lastDeviceId != null) {
+        final al = a.deviceId == _lastDeviceId ? 0 : 1;
+        final bl = b.deviceId == _lastDeviceId ? 0 : 1;
+        if (al != bl) return al - bl;
+      }
       final aj = _isJbdDevice(a) ? 0 : 1;
       final bj = _isJbdDevice(b) ? 0 : 1;
       if (aj != bj) return aj - bj;
@@ -305,7 +393,8 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
     });
   }
 
-  Future<void> _connectDevice(String deviceId) async {
+  Future<void> _connectDevice(String deviceId, {bool isAuto = false}) async {
+    _autoReconnectSuppressed = false;
     if (_scanning) {
       _scanTimeoutTimer?.cancel();
       _scanTimeoutTimer = null;
@@ -322,23 +411,32 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
     try {
       await _ble.connect(deviceId);
       await _refreshSnapshot();
+      String? advName;
+      for (final d in _devices) {
+        if (d.deviceId == deviceId) {
+          advName = d.name;
+          break;
+        }
+      }
+      await _saveLastDevice(deviceId, _hw ?? advName);
       _pollTimer?.cancel();
       _pollTimer = Timer.periodic(const Duration(milliseconds: 1500), (_) {
         if (!_busy && _ble.isConnected) _refreshSnapshot();
       });
       final msg = '${JbdI18n.tr(_lang, 'connected')}: $deviceId';
       setState(() => _statusMsg = msg);
-      _showNotice(msg);
+      if (!isAuto) _showNotice(msg);
     } catch (e) {
       final msg = 'Connect failed: $e';
       setState(() => _statusMsg = msg);
-      _showNotice(msg, isError: true);
+      if (!isAuto) _showNotice(msg, isError: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _disconnect() async {
+    _autoReconnectSuppressed = true;
     _pollTimer?.cancel();
     await _ble.disconnect();
     setState(() {
@@ -683,6 +781,8 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       style: _style,
       devices: _devices,
       selectedDeviceId: _selectedDeviceId,
+      lastDeviceId: _lastDeviceId,
+      lastDeviceName: _lastDeviceName,
       scanning: _scanning,
       busy: _busy,
       statusMsg: _statusMsg,
@@ -711,6 +811,7 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       onSendRawHex: _sendRawHex,
       onLangChanged: _setLang,
       onStyleChanged: _setStyle,
+      onRootBack: _handleRootBack,
     );
 
     return MaterialApp(

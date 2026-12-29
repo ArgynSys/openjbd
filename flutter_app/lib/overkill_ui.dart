@@ -92,7 +92,17 @@ class _OverkillShellState extends State<OverkillShell> {
   @override
   Widget build(BuildContext context) {
     final c = widget.ctrl;
-    return Theme(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_tabIdx != 1) {
+          setState(() => _tabIdx = 1);
+        } else {
+          c.onRootBack();
+        }
+      },
+      child: Theme(
       data: ThemeData.dark(useMaterial3: true),
       child: Scaffold(
         backgroundColor: _bg,
@@ -140,6 +150,7 @@ class _OverkillShellState extends State<OverkillShell> {
             BottomNavigationBarItem(icon: Icon(Icons.help_outline, size: 18), label: 'UI / ABOUT'),
           ],
         ),
+      ),
       ),
       ),
     );

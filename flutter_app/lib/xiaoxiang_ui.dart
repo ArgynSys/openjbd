@@ -39,7 +39,19 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
   Widget build(BuildContext context) {
     final c = widget.ctrl;
     final titles = [t('tab_monitor'), t('service_actions'), t('tab_settings'), 'BLE', t('ui_and_about')];
-    return Theme(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_tabIdx == 2 && _openParamSection != null) {
+          setState(() => _openParamSection = null);
+        } else if (_tabIdx != 0) {
+          setState(() => _tabIdx = 0);
+        } else {
+          c.onRootBack();
+        }
+      },
+      child: Theme(
       data: ThemeData(
         brightness: Brightness.light,
         scaffoldBackgroundColor: _bg,
@@ -106,6 +118,7 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
             BottomNavigationBarItem(icon: const Icon(Icons.person_outline), label: t('tab_ui_about')),
           ],
         ),
+      ),
       ),
     );
   }

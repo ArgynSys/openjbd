@@ -12,6 +12,8 @@ class BmsController {
   final AppStyle style;
   final List<BleDevice> devices;
   final String? selectedDeviceId;
+  final String? lastDeviceId;
+  final String? lastDeviceName;
   final bool scanning;
   final bool busy;
   final String statusMsg;
@@ -43,6 +45,7 @@ class BmsController {
   final VoidCallback onSendRawHex;
   final ValueChanged<String> onLangChanged;
   final ValueChanged<AppStyle> onStyleChanged;
+  final VoidCallback onRootBack;
 
   const BmsController({
     required this.ble,
@@ -50,6 +53,8 @@ class BmsController {
     required this.style,
     required this.devices,
     required this.selectedDeviceId,
+    this.lastDeviceId,
+    this.lastDeviceName,
     required this.scanning,
     required this.busy,
     required this.statusMsg,
@@ -78,6 +83,7 @@ class BmsController {
     required this.onSendRawHex,
     required this.onLangChanged,
     required this.onStyleChanged,
+    required this.onRootBack,
   });
 
   String get styleLabel {
