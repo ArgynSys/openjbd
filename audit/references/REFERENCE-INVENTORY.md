@@ -8,7 +8,7 @@
 | Track | Reference App | Package Name | Version | Device | Android | Status |
 |---|---|---|---|---|---|---|
 | 1 | Overkill Solar | `com.marchingband.overkillsolar` | `2.0.0` (`versionCode=22`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **INSPECTED & COMPARED** |
-| 2 | JK BMS | — | — | Not installed on connected phones | — | **NOT INSTALLED / NOT TESTED** |
+| 2 | JK BMS | `com.jktech.bmss` | `6.3.01` (`versionCode=275`) | Google Pixel 7 (`1080×2400`) & Xiaomi Redmi S2 (`720×1440`) | Android 17 / 13 | **INSTALLED & LAUNCHED** (privacy gate; incompatible w/ JBD pack) |
 | 3 | XiaoXiang Classic | `com.jiabaida.bms` | `3.1.1026` (`versionCode=27`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **INSPECTED & COMPARED** (live connected 16S dashboard) |
 | 4 | XiaoXiang Modern | `com.jiabaida.little_elephant` | `3.2.063` (`versionCode=163`) | Xiaomi Redmi S2 (`720×1440`, `280 dpi`) | Android 13 (API 33) | **INSPECTED & COMPARED** (`MainV2Activity` + `DeviceList`) |
 
@@ -37,11 +37,12 @@
 
 ---
 
-## Track 2: JK BMS
+## Track 2: JK BMS (`com.jktech.bmss` v6.3.01)
 
-- **Status:** **NOT INSTALLED** on currently connected devices (`Pixel 7` and `Redmi S2`).
-- **Directory:** `audit/references/jk_bms/` (ready for reference captures once a device with the original JK BMS app is connected).
-- Direct overlay comparison is **NOT TESTED**.
+- **Installed on:** Google Pixel 7 (Android 17) & Xiaomi Redmi S2 (Android 13) from owner-supplied `JK-BMS-Android-6.3.01-build-275.apk`.
+- **Reference screenshot:** `audit/references/jk_bms/orig_main.png` (initial `SplashActivity` → oversized `User Privacy Policy Summary` dialog).
+- **Hardware compatibility:** JK BMS uses its own protocol and is **not compatible** with the owner's JBD `SP17S005P17S40A` pack; used strictly as a visual design reference.
+- **Note on privacy dialog:** Kept untouched for the owner to accept/decline. Full live overlay comparison of the JK dashboard is **NOT TESTED** (pending acceptance of the privacy prompt; OpenJBD's `JK BMS` skin was modeled from the owner's JK BMS reference screenshots).
 
 ---
 
@@ -60,9 +61,10 @@
 
 ## Track 4: XiaoXiang Modern (`com.jiabaida.little_elephant` v3.2.063)
 
-- **Reference screenshots:** `audit/references/xiaoxiang_modern/` (`orig_main.png` `DeviceList`, `orig_connected.png` `MainV2Activity` RT dashboard, `orig_control.png`, `orig_parameter.png`).
-- **Comparison images:** `audit/references/comparisons/xiaoxiang_modern_overlay.png`, `xiaoxiang_modern_diff.png`.
-- **Objective pixel diff:** **`mean_diff = 15.76%`** (`720×1440`, resized overlay comparison).
+- **Reference screenshots:** `audit/references/xiaoxiang_modern/` (`orig_main.png` `DeviceList`, `orig_connected.png` disconnected `MainV2Activity`, `orig_live_connected.png` live 16S `MainV2Activity`, `orig_control.png`, `orig_parameter.png`).
+- **Comparison images:** `audit/references/comparisons/xiaoxiang_modern_overlay.png`, `xiaoxiang_modern_diff.png`, `xiaoxiang_modern_live_overlay.png`, `xiaoxiang_modern_live_diff.png`.
+- **Objective pixel diff:** **`mean_diff = 15.38%`** (live 16S connected, `720×1440`).
+- **Note:** Tapping `Control` and `Parameter` in the official app displays **`"No operation permission"`** toast — demonstrating why OpenJBD exists.
 - **Genuine visual discrepancies vs original `MainV2Activity`:**
   - **Hero header:** Original uses a tall full-width `#00BCE4` cyan hero (~35% height) with a **large centered white SOC arc** (`SOC` + large `%`), left `DeviceList` action, and right icon; OpenJBD uses a compact AppBar + small left-aligned arc inside a white card.
   - **Content sheet:** Original overlays a rounded white sheet (`borderRadius.top ≈ 24`) directly onto the cyan hero with a **2×2 status dot grid** (`ChgMos`, `Balance`, `DisMos`, `Protection`) followed by a **3-column cyan-icon metric grid** (`TotalVolt`, `Current`, `Power`, `VolHigh`, `VolLow`, `VolDiff`, `AveVol`, `Cycle-Index`).
