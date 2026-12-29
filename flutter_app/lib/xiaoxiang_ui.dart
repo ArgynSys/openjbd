@@ -20,6 +20,14 @@ class XiaoXiangShell extends StatefulWidget {
 class _XiaoXiangShellState extends State<XiaoXiangShell> {
   int _tabIdx = 0; // 0: RT, 1: Control, 2: Parameter, 3: BLE, 4: UI / About
   String? _openParamSection;
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   static const _cyan = Color(0xFF00BCE4);
   static const _bg = Color(0xFFF5F7FA);
@@ -419,10 +427,46 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
             ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+          child: TextField(
+            controller: _searchCtrl,
+            onChanged: (v) => setState(() => _searchQuery = v.trim().toLowerCase()),
+            decoration: InputDecoration(
+              hintText: c.lang == 'ru'
+                  ? 'Поиск: имя, key, 0x14...'
+                  : (c.lang == 'zh' ? '搜索：名称、key、0x14...' : 'Search: name, key, 0x14...'),
+              prefixIcon: const Icon(Icons.search, size: 18, color: _muted),
+              suffixIcon: _searchQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.clear, size: 18),
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    ),
+              isDense: true,
+              filled: true,
+              fillColor: _card,
+              contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: _divider),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: _divider),
+              ),
+            ),
+          ),
+        ),
         Expanded(
           child: Material(
             color: _card,
-            child: ListView.separated(
+            child: _searchQuery.isNotEmpty
+                ? _buildSearchResults(c)
+                : ListView.separated(
               itemCount: menuItems.length,
               separatorBuilder: (_, _) => const Divider(height: 1, color: _divider),
               itemBuilder: (_, idx) {
@@ -448,6 +492,69 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSearchResults(BmsController c) {
+    final q = _searchQuery;
+    final matches = JbdProtocol.eepromRegisters.where((r) {
+      final hex = '0x${r.reg.toRadixString(16).toLowerCase().padLeft(2, '0')}';
+      final enTitle = JbdI18n.trReg('en', r.key).$1.toLowerCase();
+      final ruTitle = JbdI18n.trReg('ru', r.key).$1.toLowerCase();
+      final zhTitle = JbdI18n.trReg('zh', r.key).$1.toLowerCase();
+      return r.key.toLowerCase().contains(q) ||
+          hex.contains(q) ||
+          r.reg.toString() == q ||
+          r.section.toLowerCase().contains(q) ||
+          enTitle.contains(q) ||
+          ruTitle.contains(q) ||
+          zhTitle.contains(q);
+    }).toList();
+
+    if (matches.isEmpty) {
+      return Center(
+        child: Text(
+          c.lang == 'ru' ? 'Ничего не найдено' : (c.lang == 'zh' ? '无匹配项' : 'No matching parameters'),
+          style: const TextStyle(color: _muted),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      itemCount: matches.length,
+      separatorBuilder: (_, _) => const Divider(height: 1, color: _divider),
+      itemBuilder: (_, idx) {
+        final r = matches[idx];
+        final hex = '0x${r.reg.toRadixString(16).toUpperCase().padLeft(2, '0')}';
+        final (title, _) = JbdI18n.trReg(c.lang, r.key);
+        final raw = c.dirtyRegs[r.reg] ?? c.rawEeprom[r.reg];
+        final valText = raw == null
+            ? '--'
+            : '${r.step >= 1 ? JbdProtocol.decodeRegister(r, raw).round() : JbdProtocol.decodeRegister(r, raw).toStringAsFixed(r.step < 0.1 ? 2 : 1)} ${r.unit}';
+        final isHigh = r.section == 'Protection' || r.section == 'Current' || r.section == 'Temperature';
+        return ListTile(
+          dense: true,
+          title: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _text)),
+          subtitle: Text(
+            '$hex • ${r.key} • ${r.section}${isHigh ? ' • HIGH' : ''}',
+            style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: _muted),
+          ),
+          trailing: Text(
+            valText,
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontWeight: FontWeight.w700,
+              color: c.dirtyRegs.containsKey(r.reg) ? Colors.deepOrange : _cyan,
+            ),
+          ),
+          onTap: () {
+            if (c.rawEeprom.isEmpty && c.ble.isConnected && !c.busy) {
+              c.onReadEeprom();
+            }
+            setState(() => _openParamSection = r.section);
+          },
+        );
+      },
     );
   }
 

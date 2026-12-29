@@ -428,6 +428,51 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
 
   Future<void> _writeEeprom() async {
     if (_dirtyRegs.isEmpty) return;
+    final ctx = _navKey.currentContext;
+    if (ctx != null) {
+      final changes = <String>[];
+      for (final e in _dirtyRegs.entries) {
+        final r = JbdProtocol.eepromRegisters.where((x) => x.reg == e.key).firstOrNull;
+        if (r != null) {
+          final oldRaw = _rawEeprom[e.key];
+          final oldStr = oldRaw == null ? '?' : JbdProtocol.decodeRegister(r, oldRaw).toString();
+          final newStr = JbdProtocol.decodeRegister(r, e.value).toString();
+          final hex = '0x${r.reg.toRadixString(16).toUpperCase().padLeft(2, '0')}';
+          changes.add('$hex ${r.key}: $oldStr → $newStr ${r.unit}');
+        } else {
+          changes.add('0x${e.key.toRadixString(16).toUpperCase()}: ${_rawEeprom[e.key]} → ${e.value}');
+        }
+      }
+      final confirmed = await showDialog<bool>(
+        context: ctx,
+        builder: (dctx) => AlertDialog(
+          backgroundColor: const Color(0xFF171A1F),
+          title: Text(
+            JbdI18n.tr(_lang, 'confirm_save').replaceFirst('%d', '${_dirtyRegs.length}'),
+            style: const TextStyle(color: Colors.white, fontSize: 16),
+          ),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Text(
+                changes.join('\n'),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Color(0xFFD4B800)),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dctx, false), child: const Text('Cancel')),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE53935), foregroundColor: Colors.white),
+              onPressed: () => Navigator.pop(dctx, true),
+              child: Text(JbdI18n.tr(_lang, 'save_eeprom')),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+
     setState(() => _busy = true);
     try {
       await _ble.writeEeprom(Map.of(_dirtyRegs));
