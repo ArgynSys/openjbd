@@ -187,9 +187,9 @@ class _JkBmsShellState extends State<JkBmsShell> {
           children: [
             for (final (idx, icon, label) in [
               (0, Icons.tune, t('cells')),
-              (1, Icons.home_outlined, 'Home'),
-              (2, Icons.settings_outlined, 'Settings'),
-              (3, Icons.info_outline, 'About'),
+              (1, Icons.home_outlined, t('tab_home')),
+              (2, Icons.settings_outlined, t('tab_settings_short')),
+              (3, Icons.info_outline, t('tab_about')),
             ])
               Expanded(
                 child: InkWell(
@@ -358,16 +358,24 @@ class _JkBmsShellState extends State<JkBmsShell> {
         ),
         const SizedBox(height: 8),
 
-        // Amber alert/status banner
+        // Status banner: green check when Normal, amber warning when protections active or disconnected
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: (b != null && b.protections.isNotEmpty) ? _amber : const Color(0xFF4D3200),
+            color: b == null
+                ? const Color(0xFF4D3200)
+                : (b.protections.isNotEmpty ? _amber : const Color(0xFF143A1C)),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             children: [
-              const Icon(Icons.error_outline, color: Colors.white70, size: 18),
+              Icon(
+                (b != null && b.protections.isEmpty)
+                    ? Icons.check_circle_outline
+                    : Icons.error_outline,
+                color: (b != null && b.protections.isEmpty) ? _green : Colors.white70,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
