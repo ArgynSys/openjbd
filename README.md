@@ -38,7 +38,7 @@
 
 ### Запуск и сборка
 
-Готовые сборки (`OpenJBD-Linux`, `OpenJBD-Windows`, `OpenJBD-Android-APK`) собираются автоматически во вкладке **Actions** и в **Releases**.
+Готовые сборки (`OpenJBD-Linux.tar.gz`, `OpenJBD-Windows.zip`, `OpenJBD-Android.apk`) доступны в [Releases](https://github.com/ArgynSys/openjbd/releases) и собираются автоматически в [Actions](https://github.com/ArgynSys/openjbd/actions). На Android автообновления из GitHub удобно настроить через [Obtainium](https://github.com/ImranR98/Obtainium).
 
 Из исходников:
 
@@ -112,7 +112,7 @@ Every skin includes a **UI / About** hub with skin/language pickers (**English /
 
 ### Quick Start & Build
 
-Prebuilt artifacts (`OpenJBD-Linux`, `OpenJBD-Windows`, `OpenJBD-Android-APK`) are built automatically in **GitHub Actions**.
+Prebuilt binaries (`OpenJBD-Linux.tar.gz`, `OpenJBD-Windows.zip`, `OpenJBD-Android.apk`) are available in [Releases](https://github.com/ArgynSys/openjbd/releases) and built automatically via [Actions](https://github.com/ArgynSys/openjbd/actions). On Android, you can track GitHub updates automatically with [Obtainium](https://github.com/ImranR98/Obtainium).
 
 From source:
 
