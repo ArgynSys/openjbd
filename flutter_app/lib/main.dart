@@ -562,65 +562,76 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       } catch (_) {}
     }
 
+    String? errorMsg;
     showDialog<void>(
       context: ctx,
-      builder: (dctx) => AlertDialog(
-        backgroundColor: const Color(0xFF171A1F),
-        title: Text(JbdI18n.tr(_lang, 'import_backup'), style: const TextStyle(color: Colors.white)),
-        content: SizedBox(
-          width: 480,
-          child: TextField(
-            controller: textCtrl,
-            maxLines: 12,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Colors.white),
-            decoration: const InputDecoration(
-              hintText: '{"registers": {"cell_ovp_mv": 4180}}',
-              border: OutlineInputBorder(),
+      builder: (dctx) => StatefulBuilder(
+        builder: (dctx, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF171A1F),
+          title: Text(JbdI18n.tr(_lang, 'import_backup'), style: const TextStyle(color: Colors.white)),
+          content: SizedBox(
+            width: 480,
+            child: TextField(
+              controller: textCtrl,
+              maxLines: 12,
+              onChanged: (_) {
+                if (errorMsg != null) setDialogState(() => errorMsg = null);
+              },
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Colors.white),
+              decoration: InputDecoration(
+                hintText: '{"registers": {"cell_ovp_mv": 4180}}',
+                errorText: errorMsg,
+                errorMaxLines: 3,
+                border: const OutlineInputBorder(),
+              ),
             ),
           ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () {
-              try {
-                final decoded = jsonDecode(textCtrl.text) as Map<String, dynamic>;
-                final regsMap = (decoded['registers'] as Map<String, dynamic>?) ?? decoded;
-                var applied = 0;
-                setState(() {
-                  for (final r in JbdProtocol.eepromRegisters) {
-                    final v = regsMap[r.key];
-                    if (v is num && v >= r.minVal && v <= r.maxVal) {
-                      final enc = JbdProtocol.encodeRegister(r, v.toDouble());
-                      if (enc != _rawEeprom[r.reg]) {
-                        _dirtyRegs[r.reg] = enc;
-                      } else {
-                        _dirtyRegs.remove(r.reg);
-                      }
-                      if (r.section != 'Flags') {
-                        final txt = r.step >= 1
-                            ? v.round().toString()
-                            : v.toDouble().toStringAsFixed(r.step < 0.1 ? 2 : 1);
-                        final existing = _regControllers[r.reg];
-                        if (existing != null) {
-                          existing.text = txt;
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                try {
+                  final decoded = jsonDecode(textCtrl.text) as Map<String, dynamic>;
+                  final regsMap = (decoded['registers'] as Map<String, dynamic>?) ?? decoded;
+                  var applied = 0;
+                  setState(() {
+                    for (final r in JbdProtocol.eepromRegisters) {
+                      final v = regsMap[r.key];
+                      if (v is num && v >= r.minVal && v <= r.maxVal) {
+                        final enc = JbdProtocol.encodeRegister(r, v.toDouble());
+                        if (enc != _rawEeprom[r.reg]) {
+                          _dirtyRegs[r.reg] = enc;
                         } else {
-                          _regControllers[r.reg] = TextEditingController(text: txt);
+                          _dirtyRegs.remove(r.reg);
                         }
+                        if (r.section != 'Flags') {
+                          final txt = r.step >= 1
+                              ? v.round().toString()
+                              : v.toDouble().toStringAsFixed(r.step < 0.1 ? 2 : 1);
+                          final existing = _regControllers[r.reg];
+                          if (existing != null) {
+                            existing.text = txt;
+                          } else {
+                            _regControllers[r.reg] = TextEditingController(text: txt);
+                          }
+                        }
+                        applied++;
                       }
-                      applied++;
                     }
-                  }
-                  _statusMsg = 'Imported $applied register(s) (review & Save to BMS)';
-                });
-                Navigator.pop(dctx);
-              } catch (e) {
-                setState(() => _statusMsg = 'Import error: $e');
-              }
-            },
-            child: const Text('Apply'),
-          ),
-        ],
+                    _statusMsg = 'Imported $applied register(s) (review & Save to BMS)';
+                  });
+                  _showNotice('Imported $applied register(s) (review & Save to BMS)');
+                  Navigator.pop(dctx);
+                } catch (e) {
+                  final msg = 'Invalid JSON: $e';
+                  setState(() => _statusMsg = 'Import error: $e');
+                  setDialogState(() => errorMsg = msg);
+                }
+              },
+              child: const Text('Apply'),
+            ),
+          ],
+        ),
       ),
     ).whenComplete(textCtrl.dispose);
   }

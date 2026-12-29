@@ -17,6 +17,7 @@ class XiaoXiangClassicShell extends StatefulWidget {
 
 class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _drawerOpen = false;
   int _pageIdx = 0; // 0: Dashboard, 1: Cells, 2: Params, 3: Devices, 4: About/InsideOut
   String? _openParamSection;
 
@@ -48,33 +49,46 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
         systemNavigationBarColor: isDashboard ? const Color(0xFF0D4A8C) : _listBg,
         systemNavigationBarIconBrightness: isDashboard ? Brightness.light : Brightness.dark,
       ),
-      child: Scaffold(
-        key: _scaffoldKey,
-        backgroundColor: isDashboard ? const Color(0xFF0D4A8C) : _listBg,
-        drawer: _buildDrawer(c),
-        body: SafeArea(
-          child: Column(
-            children: [
-              if (c.busy)
-                const LinearProgressIndicator(minHeight: 2, color: Colors.white, backgroundColor: Color(0xFF0D4A8C)),
-              Expanded(
-                child: IndexedStack(
-                  index: _pageIdx,
-                  children: [
-                    _buildDashboard(c),
-                    _buildCellsPage(c),
-                    _buildParamsPage(c),
-                    _buildDevicesPage(c),
-                    Column(
-                      children: [
-                        _subHeader(c, t('ui_and_about')),
-                        Expanded(child: InsideOutHubView(ctrl: c)),
-                      ],
-                    ),
-                  ],
+      child: PopScope(
+        canPop: !_drawerOpen,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && _drawerOpen) {
+            _scaffoldKey.currentState?.closeDrawer();
+          }
+        },
+        child: Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: isDashboard ? const Color(0xFF0D4A8C) : _listBg,
+          onDrawerChanged: (isOpen) {
+            if (_drawerOpen != isOpen) {
+              setState(() => _drawerOpen = isOpen);
+            }
+          },
+          drawer: _buildDrawer(c),
+          body: SafeArea(
+            child: Column(
+              children: [
+                if (c.busy)
+                  const LinearProgressIndicator(minHeight: 2, color: Colors.white, backgroundColor: Color(0xFF0D4A8C)),
+                Expanded(
+                  child: IndexedStack(
+                    index: _pageIdx,
+                    children: [
+                      _buildDashboard(c),
+                      _buildCellsPage(c),
+                      _buildParamsPage(c),
+                      _buildDevicesPage(c),
+                      Column(
+                        children: [
+                          _subHeader(c, t('ui_and_about')),
+                          Expanded(child: InsideOutHubView(ctrl: c)),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

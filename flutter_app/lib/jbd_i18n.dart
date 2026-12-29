@@ -65,6 +65,11 @@ class JbdI18n {
           'No cloud, accounts, or telemetry.',
       'export_backup': 'Export JSON',
       'import_backup': 'Import JSON',
+      'copy': 'Copy',
+      'tab_control': 'Control',
+      'tab_parameter': 'Parameter',
+      'tab_ble': 'BLE',
+      'tab_ui_about': 'UI / About',
     },
     'ru': {
       'scan': 'Найти BMS',
@@ -125,6 +130,11 @@ class JbdI18n {
           'Без облака, аккаунтов и телеметрии.',
       'export_backup': 'Экспорт JSON',
       'import_backup': 'Импорт JSON',
+      'copy': 'Копировать',
+      'tab_control': 'Управление',
+      'tab_parameter': 'Параметры',
+      'tab_ble': 'BLE',
+      'tab_ui_about': 'Вид / О нас',
     },
     'zh': {
       'scan': '扫描',
@@ -184,6 +194,11 @@ class JbdI18n {
           '无云端、无账号、无遥测。',
       'export_backup': '导出 JSON',
       'import_backup': '导入 JSON',
+      'copy': '复制',
+      'tab_control': '控制',
+      'tab_parameter': '参数',
+      'tab_ble': '蓝牙',
+      'tab_ui_about': '界面/关于',
     },
   };
 

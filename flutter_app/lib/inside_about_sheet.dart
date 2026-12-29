@@ -123,53 +123,63 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
             // 1. UI Skin selector
             Text(t('pick_ui_title'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final (style, name, bg, accent) in skins)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () {
-                      c.onStyleChanged(style);
-                      widget.onStylePicked?.call();
-                    },
-                    child: Container(
-                      width: 170,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF171A1F),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const spacing = 10.0;
+                final maxW = constraints.maxWidth.isFinite ? constraints.maxWidth : 360.0;
+                final chipWidth = maxW >= 300 ? (maxW - spacing) / 2 : maxW;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: [
+                    for (final (style, name, bg, accent) in skins)
+                      InkWell(
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: c.style == style ? accent : const Color(0xFF2E343D),
-                          width: c.style == style ? 2 : 1,
+                        onTap: () {
+                          c.onStyleChanged(style);
+                          widget.onStylePicked?.call();
+                        },
+                        child: Container(
+                          width: chipWidth,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF171A1F),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: c.style == style ? accent : const Color(0xFF2E343D),
+                              width: c.style == style ? 2 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 16,
+                                height: 16,
+                                decoration: BoxDecoration(
+                                  color: bg,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: accent, width: 2),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  name,
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12.5, height: 1.2),
+                                  maxLines: 2,
+                                ),
+                              ),
+                              if (c.style == style) ...[
+                                const SizedBox(width: 4),
+                                Icon(Icons.check, color: accent, size: 16),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 18,
-                            height: 18,
-                            decoration: BoxDecoration(
-                              color: bg,
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: accent, width: 2),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              name,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (c.style == style) Icon(Icons.check, color: accent, size: 16),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+                  ],
+                );
+              },
             ),
 
           const SizedBox(height: 16),
@@ -236,7 +246,7 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
                         );
                       },
                       icon: const Icon(Icons.copy, size: 14),
-                      label: const Text('Copy'),
+                      label: Text(t('copy')),
                     ),
                   ],
                 ),

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openjbd_app/app_state.dart';
 import 'package:openjbd_app/jbd_i18n.dart';
@@ -91,5 +92,82 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('ui_style'), AppStyle.xiaoxiang.name);
     expect(find.text('Parameter'), findsOneWidget);
+  });
+
+  test('navigation and copy labels are localized in all supported languages', () {
+    const keys = ['copy', 'tab_control', 'tab_parameter', 'tab_ble', 'tab_ui_about'];
+    const expected = {
+      'en': ['Copy', 'Control', 'Parameter', 'BLE', 'UI / About'],
+      'ru': ['Копировать', 'Управление', 'Параметры', 'BLE', 'Вид / О нас'],
+      'zh': ['复制', '控制', '参数', '蓝牙', '界面/关于'],
+    };
+
+    for (final entry in expected.entries) {
+      expect(keys.map((key) => JbdI18n.tr(entry.key, key)).toList(), entry.value);
+    }
+  });
+
+  testWidgets('Modern Light bottom nav localizes labels in Russian and Chinese', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'ui_style': AppStyle.xiaoxiang.name,
+      'lang': 'ru',
+    });
+    await tester.pumpWidget(const OpenJbdApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Монитор'), findsWidgets);
+    expect(find.text('Управление'), findsOneWidget);
+    expect(find.text('Параметры'), findsOneWidget);
+    expect(find.text('Вид / О нас'), findsOneWidget);
+
+    SharedPreferences.setMockInitialValues({
+      'ui_style': AppStyle.xiaoxiang.name,
+      'lang': 'zh',
+    });
+    await tester.pumpWidget(const OpenJbdApp(key: ValueKey('zh')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('控制'), findsOneWidget);
+    expect(find.text('参数'), findsOneWidget);
+    expect(find.text('蓝牙'), findsOneWidget);
+    expect(find.text('界面/关于'), findsOneWidget);
+  });
+
+  testWidgets('Classic Blue drawer closes on pop instead of popping app route', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'ui_style': AppStyle.xiaoxiangClassic.name,
+      'lang': 'en',
+    });
+    await tester.pumpWidget(const OpenJbdApp());
+    await tester.pumpAndSettle();
+
+    final scaffoldState = tester.state<ScaffoldState>(find.byType(Scaffold));
+    scaffoldState.openDrawer();
+    await tester.pumpAndSettle();
+    expect(scaffoldState.isDrawerOpen, isTrue);
+
+    final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
+    expect(popScope.canPop, isFalse);
+    popScope.onPopInvokedWithResult?.call(false, null);
+    await tester.pumpAndSettle();
+    expect(scaffoldState.isDrawerOpen, isFalse);
+  });
+
+  testWidgets('Import JSON shows inline error message for invalid JSON', (WidgetTester tester) async {
+    await tester.pumpWidget(const OpenJbdApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Solar Night').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Import JSON'));
+    await tester.tap(find.text('Import JSON'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, 'not_valid_json');
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Invalid JSON:'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
   });
 }
