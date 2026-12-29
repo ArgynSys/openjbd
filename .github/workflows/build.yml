@@ -211,6 +211,7 @@ jobs:
           linux_bundle="artifacts/OpenJBD-Linux"
           windows_bundle="artifacts/OpenJBD-Windows"
           require_file "$linux_bundle/openjbd_app"
+          chmod +x "$linux_bundle/openjbd_app"
           if [[ ! -x "$linux_bundle/openjbd_app" ]]; then
             echo "::error::Linux application binary is not executable."
             exit 1

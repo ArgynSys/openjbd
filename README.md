@@ -9,19 +9,24 @@ Open-source JBD BMS software for monitoring and configuring JBD / XiaoXiang Smar
 
 [English](#english) | [Русский](#русский)
 
-**Download OpenJBD v2.0.0:** [Android APK](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk) · [Linux](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz) · [Windows](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
+**Download OpenJBD v2.0.1:** [Android APK](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk) · [Linux](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz) · [Windows](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
 
 > **Graphite** is a visual preset only; OpenJBD does not support JK BMS hardware or protocol.
->
-> The published v2.0.0 binaries predate this source cleanup and still contain retired visual assets. Cleaned v2.0.1 binaries have not been built or published.
 
 ## Screenshots
 
 <p align="center">
-  <a href="screenshots/openjbd-linux.png"><img src="screenshots/openjbd-linux.png" width="80%" alt="OpenJBD running on Linux, showing its disconnected JBD BMS monitor" /></a>
+  <img src="screenshots/solar_night.png" width="24%" alt="Solar Night preset" />
+  <img src="screenshots/graphite.png" width="24%" alt="Graphite preset" />
+  <img src="screenshots/classic_blue.png" width="24%" alt="Classic Blue preset" />
+  <img src="screenshots/modern_light.png" width="24%" alt="Modern Light preset" />
 </p>
 
-This is a genuine OpenJBD desktop capture; no BMS is connected.
+<p align="center">
+  <a href="screenshots/openjbd-linux.png"><img src="screenshots/openjbd-linux.png" width="75%" alt="OpenJBD running on Linux, showing its disconnected JBD BMS monitor" /></a>
+</p>
+
+Live Android captures above were taken on Google Pixel 7 (Android 17, 16S `SP17S005P17S40A`, read-only telemetry). Desktop capture shows OpenJBD running on Linux without a BMS connected.
 
 ## English
 
@@ -152,11 +157,20 @@ OpenJBD обменивается данными с устройствами, и�
 
 ### Загрузка
 
-Текущий выпуск GitHub — **v2.0.0**. Опубликованные бинарные файлы этой версии выпущены до очистки исходного кода и всё ещё содержат удалённые визуальные ресурсы; очищенные сборки v2.0.1 ещё не созданы и не опубликованы. Выберите подходящий файл в разделе [Releases](https://github.com/ArgynSys/openjbd/releases/latest):
+Текущий выпуск GitHub — **v2.0.1** (очищенные сборки без сторонних визуальных ресурсов, с проверенной релизной подписью Android). Выберите подходящий файл в разделе [Releases](https://github.com/ArgynSys/openjbd/releases/latest):
 
 - [APK для Android](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk)
 - [Архив для Linux](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz)
 - [Архив для Windows](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
+
+### Темы оформления (визуальные пресеты)
+
+Все четыре темы полностью нарисованы кодом и иконками Material Icons, без чужих картинок и шрифтов — но по раскладке и цветам сделаны так, чтобы сразу было удобно и привычно:
+
+- **Солнечная ночь** — контрастная чёрно-жёлтая классика для ночной телеметрии *(тем, кто привык к Overkill, будет как дома)*.
+- **Графит** — тёмно-зелёный дашборд с круговым индикатором *(визуально знаком владельцам популярных JK-приложений; протокол JK не поддерживается)*.
+- **Классический синий** — синий градиент с тремя круглыми метриками *(в духе старой классики XiaoXiang)*.
+- **Современный светлый** — светлая карточная раскладка *(в духе современного XiaoXiang BMS)*.
 
 ### Установка
 
