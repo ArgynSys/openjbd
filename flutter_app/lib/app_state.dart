@@ -35,6 +35,8 @@ class BmsController {
   final VoidCallback onResetSession;
   final VoidCallback onReadEeprom;
   final VoidCallback onWriteEeprom;
+  final VoidCallback onExportConfig;
+  final VoidCallback onImportConfig;
   final void Function(int reg, int rawVal) onRegEdited;
   final ValueChanged<String> onSendControl;
   final VoidCallback onSendRawHex;
@@ -68,10 +70,19 @@ class BmsController {
     required this.onResetSession,
     required this.onReadEeprom,
     required this.onWriteEeprom,
+    required this.onExportConfig,
+    required this.onImportConfig,
     required this.onRegEdited,
     required this.onSendControl,
     required this.onSendRawHex,
     required this.onLangChanged,
     required this.onStyleChanged,
   });
+
+  String get styleLabel => switch (style) {
+        AppStyle.overkill => 'Overkill Solar',
+        AppStyle.jkBms => 'JK BMS',
+        AppStyle.xiaoxiangClassic => 'XiaoXiang 3.1',
+        AppStyle.xiaoxiang => 'XiaoXiang',
+      };
 }

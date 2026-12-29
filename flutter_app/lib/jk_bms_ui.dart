@@ -1,15 +1,16 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'app_state.dart';
+import 'inside_about_sheet.dart';
 import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
-/// JK BMS UI (from user screenshots):
-/// - Pure black #000000 background, #0E1A1A top bar with Bluetooth icon + burger menu
-/// - Dual-ring circular SOC gauge (green/cyan/orange arc, 55.55V & 0.00A pills inside)
-/// - Two 4-column dark-gray cards (#1E1E1E) for High/Low/Diff/Cap/Temp
-/// - Settings rows with rounded black value pills (#2EE64B text) + circular OK buttons
-/// - Bottom bar (#1A1A1A) with Status | Home | Settings (#2EE64B active)
+/// Authentic JK BMS UI ported from user screenshots:
+/// - #0E1A1A top bar: Bluetooth icon left, device/SW center, [UI] + burger menu right
+/// - Dual-ring circular SOC gauge with green-cyan gradient sweep and '0' / '100' labels
+/// - Two 4-column dark cards (#222222) with 3-line metrics (value, short title, subtitle)
+/// - Settings: master Balancer ON toggle + 2-part rows (left label + right pill card with OK)
+/// - 4-tab bottom bar (#1A1A1A, #2EE64B active): Status | Home | Settings | UI / About
 class JkBmsShell extends StatefulWidget {
   final BmsController ctrl;
   const JkBmsShell({super.key, required this.ctrl});
@@ -19,11 +20,11 @@ class JkBmsShell extends StatefulWidget {
 }
 
 class _JkBmsShellState extends State<JkBmsShell> {
-  int _tabIdx = 1; // 0: Status, 1: Home, 2: Settings
+  int _tabIdx = 1; // 0: Status, 1: Home, 2: Settings, 3: UI / About
 
   static const _bg = Color(0xFF000000);
   static const _topBar = Color(0xFF0E1A1A);
-  static const _card = Color(0xFF1E1E1E);
+  static const _card = Color(0xFF222222);
   static const _bottomBar = Color(0xFF1A1A1A);
   static const _green = Color(0xFF2EE64B);
   static const _blue = Color(0xFF4DA6FF);
@@ -32,32 +33,6 @@ class _JkBmsShellState extends State<JkBmsShell> {
   static const _muted = Color(0xFF9E9E9E);
 
   String t(String k) => JbdI18n.tr(widget.ctrl.lang, k);
-
-  Widget _burgerMenu(BmsController c) {
-    return PopupMenuButton<String>(
-      icon: const Icon(Icons.menu, color: Colors.white),
-      color: _card,
-      onSelected: (val) {
-        if (val == 'style:overkill') c.onStyleChanged(AppStyle.overkill);
-        if (val == 'style:jkBms') c.onStyleChanged(AppStyle.jkBms);
-        if (val == 'style:xiaoxiangClassic') c.onStyleChanged(AppStyle.xiaoxiangClassic);
-        if (val == 'style:xiaoxiang') c.onStyleChanged(AppStyle.xiaoxiang);
-        if (val.startsWith('lang:')) c.onLangChanged(val.substring(5));
-      },
-      itemBuilder: (_) => [
-        const PopupMenuItem(value: 'style:jkBms', child: Text('JK BMS', style: TextStyle(color: _green))),
-        const PopupMenuItem(value: 'style:overkill', child: Text('Overkill Solar', style: TextStyle(color: Colors.white))),
-        const PopupMenuItem(value: 'style:xiaoxiangClassic', child: Text('XiaoXiang 3.1 (Classic)', style: TextStyle(color: Colors.white))),
-        const PopupMenuItem(value: 'style:xiaoxiang', child: Text('XiaoXiang (New)', style: TextStyle(color: Colors.white))),
-        const PopupMenuDivider(),
-        for (final (code, name) in JbdI18n.languages)
-          PopupMenuItem(
-            value: 'lang:$code',
-            child: Text('$name${c.lang == code ? ' ✓' : ''}', style: const TextStyle(color: Colors.white)),
-          ),
-      ],
-    );
-  }
 
   void _showBleModal(BmsController c) {
     if (!c.scanning && c.devices.isEmpty) c.onToggleScan();
@@ -113,11 +88,10 @@ class _JkBmsShellState extends State<JkBmsShell> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top bar (#0E1A1A) with Bluetooth icon left, name/uptime center, burger menu right
             Container(
               height: 46,
               color: _topBar,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Row(
                 children: [
                   IconButton(
@@ -132,7 +106,15 @@ class _JkBmsShellState extends State<JkBmsShell> {
                       ),
                     ),
                   ),
-                  _burgerMenu(c),
+                  TextButton(
+                    onPressed: () => showInsideOutModal(context, c),
+                    child: const Text('UI', style: TextStyle(color: _green, fontWeight: FontWeight.w700)),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.menu, color: Colors.white),
+                    tooltip: t('ui_and_about'),
+                    onPressed: () => showInsideOutModal(context, c),
+                  ),
                 ],
               ),
             ),
@@ -143,6 +125,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
                   _buildStatusPage(c),
                   _buildHomePage(c),
                   _buildSettingsPage(c),
+                  InsideOutHubView(ctrl: c),
                 ],
               ),
             ),
@@ -152,6 +135,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _tabIdx,
         onTap: (i) => setState(() => _tabIdx = i),
+        type: BottomNavigationBarType.fixed,
         backgroundColor: _bottomBar,
         selectedItemColor: _green,
         unselectedItemColor: _muted,
@@ -159,14 +143,15 @@ class _JkBmsShellState extends State<JkBmsShell> {
         unselectedFontSize: 11,
         items: [
           BottomNavigationBarItem(icon: const Icon(Icons.tune), label: t('cells')),
-          BottomNavigationBarItem(icon: const Icon(Icons.home_outlined), label: t('tab_monitor')),
-          BottomNavigationBarItem(icon: const Icon(Icons.settings_outlined), label: t('tab_settings')),
+          BottomNavigationBarItem(icon: const Icon(Icons.home_outlined), label: 'Home'),
+          BottomNavigationBarItem(icon: const Icon(Icons.settings_outlined), label: 'Settings'),
+          BottomNavigationBarItem(icon: const Icon(Icons.info_outline), label: 'UI / About'),
         ],
       ),
     );
   }
 
-  // 1. STATUS PAGE (Cells + MOSFETs + Service)
+  // 1. STATUS PAGE (Cells + MOSFETs)
   Widget _buildStatusPage(BmsController c) {
     final b = c.basic;
     final minV = c.cells.isEmpty ? 0.0 : c.cells.reduce((a, v) => a < v ? a : v);
@@ -244,7 +229,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
     );
   }
 
-  // 2. HOME PAGE (1:1 JK BMS screenshots)
+  // 2. HOME PAGE (dual-ring gradient gauge + 3-line 4-column metric cards)
   Widget _buildHomePage(BmsController c) {
     final b = c.basic;
     final minV = c.cells.isEmpty ? 0.0 : c.cells.reduce((a, v) => a < v ? a : v);
@@ -256,7 +241,6 @@ class _JkBmsShellState extends State<JkBmsShell> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       children: [
-        // Top Chg / Dsg / Bal status row
         Row(
           children: [
             _statusCol('Chg', b?.chargeMosOn ?? false, t('charge')),
@@ -268,11 +252,11 @@ class _JkBmsShellState extends State<JkBmsShell> {
         ),
         const SizedBox(height: 12),
 
-        // Dual-ring Gauge
+        // Dual-ring gauge with '0' and '100' labels
         Center(
           child: SizedBox(
-            width: 210,
-            height: 210,
+            width: 224,
+            height: 224,
             child: CustomPaint(
               painter: _JkGaugePainter(fraction: (soc / 100.0).clamp(0.0, 1.0)),
               child: Center(
@@ -282,7 +266,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
                     Text(
                       '$soc%',
                       style: TextStyle(
-                        fontSize: 42,
+                        fontSize: 44,
                         fontWeight: FontWeight.w700,
                         color: soc < 25 ? const Color(0xFFFF9F1C) : _green,
                       ),
@@ -297,9 +281,9 @@ class _JkBmsShellState extends State<JkBmsShell> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
-        // Amber alert / status banner
+        // Amber alert/status banner
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
@@ -325,43 +309,43 @@ class _JkBmsShellState extends State<JkBmsShell> {
         ),
         const SizedBox(height: 10),
 
-        // Card 1: High Cell | Low Cell | Volt. Diff | Bal. Curr
+        // Card 1: 3-line 4-column metrics
         Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
-              _quadCol(maxV.toStringAsFixed(3), 'High Cell(V)', _blue),
+              _quadCol(maxV.toStringAsFixed(3), 'High Cell(V)', 'Highest Cell Voltage', _blue),
               _vDiv(),
-              _quadCol(minV.toStringAsFixed(3), 'Low Cell(V)', _red),
+              _quadCol(minV.toStringAsFixed(3), 'Low Cell(V)', 'Lowest Cell Voltage', _red),
               _vDiv(),
-              _quadCol(diffV.toStringAsFixed(3), 'Volt. Diff(V)', _green),
+              _quadCol(diffV.toStringAsFixed(3), 'Volt.-Diff(V)', 'Voltage Difference', _green),
               _vDiv(),
-              _quadCol('${b?.balanceCells.length ?? 0}', 'Bal. Cells', _green),
+              _quadCol('${b?.balanceCells.length ?? 0}', 'Bal. Cells', 'Active Balance', _green),
             ],
           ),
         ),
         const SizedBox(height: 8),
 
-        // Card 2: Capacity | Rem. Cap | High Temp | Cell Count
+        // Card 2: 3-line 4-column metrics
         Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
-              _quadCol(b?.nominalAh.toStringAsFixed(1) ?? '0.0', 'Capacity(Ah)', _green),
+              _quadCol(b?.nominalAh.toStringAsFixed(1) ?? '0.0', 'Capacity(Ah)', 'Nominal Capacity', _green),
               _vDiv(),
-              _quadCol(b?.remainingAh.toStringAsFixed(1) ?? '0.0', 'Rem. Cap.(Ah)', _green),
+              _quadCol(b?.remainingAh.toStringAsFixed(1) ?? '0.0', 'Rem. Cap.(Ah)', 'Remaining Capacity', _green),
               _vDiv(),
-              _quadCol(highT.toStringAsFixed(1), 'High Temp.(°C)', _green),
+              _quadCol(highT.toStringAsFixed(1), 'High Temp.(°C)', 'Highest Temp.', _green),
               _vDiv(),
-              _quadCol('${b?.cellCount ?? 0}S', 'Pack Type', _green),
+              _quadCol('${b?.cellCount ?? 0}S', 'Pack Type', 'Series Cells', _green),
             ],
           ),
         ),
         const SizedBox(height: 8),
 
-        // Card 3: Current | Power | Status
+        // Card 3: Current | Power | Bar | Status
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(10)),
@@ -370,11 +354,13 @@ class _JkBmsShellState extends State<JkBmsShell> {
             children: [
               Row(
                 children: [
-                  Text('Current (A): ', style: const TextStyle(color: _muted, fontSize: 13)),
-                  Text(b?.currentA.toStringAsFixed(2) ?? '0.00', style: const TextStyle(color: _green, fontSize: 14, fontWeight: FontWeight.w700)),
+                  const Text('Current (A): ', style: TextStyle(color: _muted, fontSize: 13)),
+                  Text(b?.currentA.toStringAsFixed(2) ?? '0.00',
+                      style: const TextStyle(color: _green, fontSize: 14, fontWeight: FontWeight.w700)),
                   const Spacer(),
-                  Text('Power (W): ', style: const TextStyle(color: _muted, fontSize: 13)),
-                  Text(b?.powerW.toStringAsFixed(1) ?? '0.0', style: const TextStyle(color: _green, fontSize: 14, fontWeight: FontWeight.w700)),
+                  const Text('Power (W): ', style: TextStyle(color: _muted, fontSize: 13)),
+                  Text(b?.powerW.toStringAsFixed(1) ?? '0.0',
+                      style: const TextStyle(color: _green, fontSize: 14, fontWeight: FontWeight.w700)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -405,7 +391,8 @@ class _JkBmsShellState extends State<JkBmsShell> {
             children: [
               Text('$code ', style: const TextStyle(color: _muted, fontSize: 13)),
               Icon(Icons.circle, size: 7, color: on ? _green : _red),
-              Text(on ? ' ON' : ' OFF', style: TextStyle(color: on ? _green : _red, fontSize: 13, fontWeight: FontWeight.w700)),
+              Text(on ? ' ON' : ' OFF',
+                  style: TextStyle(color: on ? _green : _red, fontSize: 13, fontWeight: FontWeight.w700)),
             ],
           ),
           Text(sub, style: const TextStyle(color: _muted, fontSize: 11)),
@@ -416,31 +403,36 @@ class _JkBmsShellState extends State<JkBmsShell> {
 
   Widget _pill(String text) {
     return Container(
-      width: 96,
+      width: 98,
       padding: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
         border: Border.all(color: _green.withValues(alpha: 0.7)),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Center(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600))),
+      child: Center(
+        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+      ),
     );
   }
 
-  Widget _quadCol(String val, String label, Color col) {
+  Widget _quadCol(String val, String title, String sub, Color col) {
     return Expanded(
       child: Column(
         children: [
-          Text(val, style: TextStyle(fontFamily: 'monospace', fontSize: 16, fontWeight: FontWeight.w700, color: col)),
+          Text(val, style: TextStyle(fontFamily: 'monospace', fontSize: 15, fontWeight: FontWeight.w700, color: col)),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 10, color: _muted), textAlign: TextAlign.center),
+          Text(title, style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w600),
+              textAlign: TextAlign.center),
+          Text(sub, style: const TextStyle(fontSize: 8.5, color: _muted),
+              textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );
   }
 
-  Widget _vDiv() => Container(width: 1, height: 34, color: Colors.white12);
+  Widget _vDiv() => Container(width: 1, height: 38, color: Colors.white12);
 
-  // 3. SETTINGS PAGE (JK BMS pill rows with OK buttons)
+  // 3. SETTINGS PAGE (master Balancer toggle + 2-part rows with left label & right pill card)
   Widget _buildSettingsPage(BmsController c) {
     if (c.rawEeprom.isEmpty) {
       return Center(
@@ -452,19 +444,33 @@ class _JkBmsShellState extends State<JkBmsShell> {
       );
     }
 
+    final funcRaw = c.dirtyRegs[29] ?? c.rawEeprom[29] ?? 0;
+    final balEnabled = ((funcRaw >> 2) & 1) == 1;
     const order = ['Balance', 'Protection', 'Current', 'Temperature', 'Capacity', 'System'];
+
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: _card, foregroundColor: _green),
                 onPressed: c.busy || !c.ble.isConnected ? null : c.onReadEeprom,
                 child: Text(t('read_eeprom')),
               ),
-              const Spacer(),
+              OutlinedButton(
+                onPressed: c.onExportConfig,
+                style: OutlinedButton.styleFrom(foregroundColor: Colors.white70, side: const BorderSide(color: Colors.white24)),
+                child: Text(t('export_backup')),
+              ),
+              OutlinedButton(
+                onPressed: c.onImportConfig,
+                style: OutlinedButton.styleFrom(foregroundColor: Colors.white70, side: const BorderSide(color: Colors.white24)),
+                child: Text(t('import_backup')),
+              ),
               if (c.dirtyRegs.isNotEmpty)
                 FilledButton(
                   style: FilledButton.styleFrom(backgroundColor: _green, foregroundColor: Colors.black),
@@ -476,8 +482,58 @@ class _JkBmsShellState extends State<JkBmsShell> {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             children: [
+              // Master Balancer card with green ON pill toggle
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(12)),
+                child: Row(
+                  children: [
+                    const Icon(Icons.circle, color: Colors.white, size: 8),
+                    const SizedBox(width: 8),
+                    const Text('Balancer', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () {
+                        final next = balEnabled ? (funcRaw & ~(1 << 2)) : (funcRaw | (1 << 2));
+                        c.onRegEdited(29, next);
+                      },
+                      child: Container(
+                        width: 64,
+                        height: 28,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: balEnabled ? const Color(0xFF143D1B) : const Color(0xFF3A3A3A),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: balEnabled ? _green : Colors.white24),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: balEnabled ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                          children: [
+                            if (balEnabled)
+                              const Text('ON', style: TextStyle(color: _green, fontSize: 11, fontWeight: FontWeight.w700)),
+                            Container(
+                              width: 18,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: balEnabled ? _green : Colors.grey,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            if (!balEnabled)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 4),
+                                child: Text('OFF', style: TextStyle(color: Colors.white70, fontSize: 10)),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               for (final sec in order) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
@@ -489,7 +545,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
                   ),
                 ),
                 for (final r in JbdProtocol.eepromRegisters.where((x) => x.section == sec))
-                  if (c.regControllers.containsKey(r.reg)) _jkSettingPillRow(c, r),
+                  if (c.regControllers.containsKey(r.reg)) _jkSettingTwoPartRow(c, r),
               ],
             ],
           ),
@@ -498,53 +554,90 @@ class _JkBmsShellState extends State<JkBmsShell> {
     );
   }
 
-  Widget _jkSettingPillRow(BmsController c, RegisterDef r) {
+  Widget _jkSettingTwoPartRow(BmsController c, RegisterDef r) {
     final ctrl = c.regControllers[r.reg]!;
     final (label, hint) = JbdI18n.trReg(c.lang, r.key);
     final isDirty = c.dirtyRegs.containsKey(r.reg);
 
     return Tooltip(
       message: hint,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 7),
         child: Row(
           children: [
-            Expanded(
+            SizedBox(
+              width: 92,
               child: Text(
-                '$label${r.unit.isNotEmpty ? ' (${r.unit})' : ''}:',
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-              ),
-            ),
-            Container(
-              width: 94,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(18)),
-              child: TextField(
-                controller: ctrl,
+                label,
                 textAlign: TextAlign.center,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                style: TextStyle(color: isDirty ? Colors.amberAccent : _green, fontSize: 14, fontWeight: FontWeight.w600),
-                decoration: const InputDecoration(isDense: true, border: InputBorder.none),
-                onChanged: (txt) {
-                  final parsed = double.tryParse(txt.replaceAll(',', '.'));
-                  if (parsed != null && parsed >= r.minVal && parsed <= r.maxVal) {
-                    c.onRegEdited(r.reg, JbdProtocol.encodeRegister(r, parsed));
-                  }
-                },
+                style: const TextStyle(color: Colors.white70, fontSize: 10.5, height: 1.2),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: isDirty && !c.busy ? c.onWriteEeprom : null,
+            const SizedBox(width: 6),
+            Expanded(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isDirty ? _green : const Color(0xFF4A4A4A),
-                  borderRadius: BorderRadius.circular(16),
+                decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(12)),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: RichText(
+                        overflow: TextOverflow.ellipsis,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(text: r.key, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                            if (r.unit.isNotEmpty)
+                              TextSpan(
+                                text: ' (${r.unit}):',
+                                style: const TextStyle(color: _green, fontSize: 12, fontWeight: FontWeight.w600),
+                              )
+                            else
+                              const TextSpan(text: ':', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: 82,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(18)),
+                      child: TextField(
+                        controller: ctrl,
+                        textAlign: TextAlign.center,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                        style: TextStyle(color: isDirty ? Colors.amberAccent : _green, fontSize: 13.5, fontWeight: FontWeight.w600),
+                        decoration: const InputDecoration(isDense: true, border: InputBorder.none),
+                        onChanged: (txt) {
+                          final parsed = double.tryParse(txt.replaceAll(',', '.'));
+                          if (parsed != null && parsed >= r.minVal && parsed <= r.maxVal) {
+                            c.onRegEdited(r.reg, JbdProtocol.encodeRegister(r, parsed));
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    InkWell(
+                      onTap: isDirty && !c.busy ? c.onWriteEeprom : null,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: isDirty ? _green : const Color(0xFF555555),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          'OK',
+                          style: TextStyle(
+                            color: isDirty ? Colors.black : Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text('OK', style: TextStyle(color: isDirty ? Colors.black : Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
               ),
             ),
           ],
@@ -562,8 +655,8 @@ class _JkGaugePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const startAngle = math.pi * 0.72;
     const sweepTotal = math.pi * 1.56;
-    final outer = Rect.fromLTWH(8, 8, size.width - 16, size.height - 16);
-    final inner = Rect.fromLTWH(22, 22, size.width - 44, size.height - 44);
+    final outer = Rect.fromLTWH(10, 10, size.width - 20, size.height - 20);
+    final inner = Rect.fromLTWH(26, 26, size.width - 52, size.height - 52);
 
     canvas.drawArc(
       outer,
@@ -576,17 +669,29 @@ class _JkGaugePainter extends CustomPainter {
         ..strokeWidth = 10
         ..strokeCap = StrokeCap.round,
     );
-    canvas.drawArc(
-      outer,
-      startAngle,
-      sweepTotal * fraction,
-      false,
-      Paint()
-        ..color = fraction < 0.25 ? const Color(0xFFFF9F1C) : const Color(0xFF2EE64B)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 10
-        ..strokeCap = StrokeCap.round,
-    );
+
+    if (fraction > 0) {
+      final sweep = sweepTotal * fraction;
+      final gradient = SweepGradient(
+        startAngle: startAngle,
+        endAngle: startAngle + sweepTotal,
+        colors: fraction < 0.25
+            ? const [Color(0xFFFF9F1C), Color(0xFFFFC107)]
+            : const [Color(0xFF2EE64B), Color(0xFF00D4FF)],
+      );
+      canvas.drawArc(
+        outer,
+        startAngle,
+        sweep,
+        false,
+        Paint()
+          ..shader = gradient.createShader(outer)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
     canvas.drawArc(
       inner,
       startAngle,
@@ -597,6 +702,23 @@ class _JkGaugePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
+
+    // Draw '0' and '100' labels near inner arc ends
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final rLbl = (size.width / 2) - 34;
+    void drawLbl(String txt, double ang) {
+      final tp = TextPainter(
+        text: TextSpan(text: txt, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final dx = cx + math.cos(ang) * rLbl - tp.width / 2;
+      final dy = cy + math.sin(ang) * rLbl - tp.height / 2;
+      tp.paint(canvas, Offset(dx, dy));
+    }
+
+    drawLbl('0', startAngle);
+    drawLbl('100', startAngle + sweepTotal);
   }
 
   @override

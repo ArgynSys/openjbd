@@ -1,9 +1,14 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'app_state.dart';
+import 'inside_about_sheet.dart';
 import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
+/// Modern XiaoXiang UI matching `after.png`:
+/// - Cyan AppBar (#00BCE4), light #F5F7FA / #FFFFFF surfaces
+/// - 5-tab bottom bar: RT | Control | Parameter | BLE | UI / About
+/// - Drill-down Parameter menu using extracted chevron asset
 class XiaoXiangShell extends StatefulWidget {
   final BmsController ctrl;
   const XiaoXiangShell({super.key, required this.ctrl});
@@ -13,7 +18,7 @@ class XiaoXiangShell extends StatefulWidget {
 }
 
 class _XiaoXiangShellState extends State<XiaoXiangShell> {
-  int _tabIdx = 0; // 0: RT, 1: Control, 2: Parameter, 3: Devices
+  int _tabIdx = 0; // 0: RT, 1: Control, 2: Parameter, 3: BLE, 4: UI / About
   String? _openParamSection;
 
   static const _cyan = Color(0xFF00BCE4);
@@ -28,7 +33,7 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
   @override
   Widget build(BuildContext context) {
     final c = widget.ctrl;
-    final titles = [t('tab_monitor'), t('service_actions'), t('tab_settings'), 'BLE'];
+    final titles = [t('tab_monitor'), t('service_actions'), t('tab_settings'), 'BLE', t('ui_and_about')];
     return Theme(
       data: ThemeData(
         brightness: Brightness.light,
@@ -54,27 +59,10 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
           ),
           centerTitle: true,
           actions: [
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert, color: Colors.white),
-              onSelected: (val) {
-                if (val == 'style:overkill') c.onStyleChanged(AppStyle.overkill);
-                if (val == 'style:jkBms') c.onStyleChanged(AppStyle.jkBms);
-                if (val == 'style:xiaoxiangClassic') c.onStyleChanged(AppStyle.xiaoxiangClassic);
-                if (val == 'style:xiaoxiang') c.onStyleChanged(AppStyle.xiaoxiang);
-                if (val.startsWith('lang:')) c.onLangChanged(val.substring(5));
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(value: 'style:overkill', child: Text('Overkill Solar')),
-                const PopupMenuItem(value: 'style:jkBms', child: Text('JK BMS')),
-                const PopupMenuItem(value: 'style:xiaoxiangClassic', child: Text('XiaoXiang 3.1 (Classic)')),
-                const PopupMenuItem(value: 'style:xiaoxiang', child: Text('XiaoXiang (New)')),
-                const PopupMenuDivider(),
-                for (final (code, name) in JbdI18n.languages)
-                  PopupMenuItem(
-                    value: 'lang:$code',
-                    child: Text('$name${c.lang == code ? ' ✓' : ''}'),
-                  ),
-              ],
+            TextButton.icon(
+              onPressed: () => showInsideOutModal(context, c),
+              icon: const Icon(Icons.layers_outlined, color: Colors.white, size: 18),
+              label: const Text('UI', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -85,6 +73,7 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
             _buildControlPage(c),
             _buildParameterPage(c),
             _buildDevicesPage(c),
+            InsideOutHubView(ctrl: c),
           ],
         ),
         bottomNavigationBar: BottomNavigationBar(
@@ -98,16 +87,16 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
           unselectedFontSize: 11,
           items: [
             BottomNavigationBarItem(icon: const Icon(Icons.speed), label: t('tab_monitor')),
-            BottomNavigationBarItem(icon: const Icon(Icons.tune), label: t('tab_service')),
-            BottomNavigationBarItem(icon: const Icon(Icons.hexagon_outlined), label: t('tab_settings')),
-            BottomNavigationBarItem(icon: const Icon(Icons.bluetooth), label: t('scan')),
+            BottomNavigationBarItem(icon: const Icon(Icons.tune), label: 'Control'),
+            BottomNavigationBarItem(icon: const Icon(Icons.hexagon_outlined), label: 'Parameter'),
+            BottomNavigationBarItem(icon: const Icon(Icons.bluetooth), label: 'BLE'),
+            const BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'UI / About'),
           ],
         ),
       ),
     );
   }
 
-  // 1. RT (Real-Time) Monitor
   Widget _buildRtPage(BmsController c) {
     final b = c.basic;
     final minV = c.cells.isEmpty ? 0.0 : c.cells.reduce((a, v) => a < v ? a : v);
@@ -117,7 +106,6 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        // Top circular SOC card
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -176,7 +164,6 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
           ),
         ),
         const SizedBox(height: 10),
-        // Status & Temperatures
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(12), border: Border.all(color: _divider)),
@@ -217,7 +204,6 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
           ),
         ),
         const SizedBox(height: 10),
-        // Cells
         if (c.cells.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -278,7 +264,6 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
     );
   }
 
-  // 2. CONTROL (MOSFETs + Service Actions + HEX Console)
   Widget _buildControlPage(BmsController c) {
     final b = c.basic;
     return ListView(
@@ -363,7 +348,6 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
     );
   }
 
-  // 3. PARAMETER MENU (1:1 XiaoXiang menu list with icons & chevrons -> drill-down!)
   Widget _buildParameterPage(BmsController c) {
     if (_openParamSection != null) {
       return _buildXiaoXiangSectionDetail(c, _openParamSection!);
@@ -383,7 +367,9 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
       children: [
         Padding(
           padding: const EdgeInsets.all(10),
-          child: Row(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
@@ -391,7 +377,16 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
                 icon: const Icon(Icons.download, size: 18),
                 label: Text(t('read_eeprom')),
               ),
-              const SizedBox(width: 10),
+              OutlinedButton.icon(
+                onPressed: c.onExportConfig,
+                icon: const Icon(Icons.save_outlined, size: 16),
+                label: Text(t('export_backup')),
+              ),
+              OutlinedButton.icon(
+                onPressed: c.onImportConfig,
+                icon: const Icon(Icons.folder_open, size: 16),
+                label: Text(t('import_backup')),
+              ),
               if (c.dirtyRegs.isNotEmpty)
                 FilledButton.icon(
                   style: FilledButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
@@ -403,7 +398,7 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
           ),
         ),
         Expanded(
-          child: Container(
+          child: Material(
             color: _card,
             child: ListView.separated(
               itemCount: menuItems.length,
@@ -413,7 +408,12 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
                 return ListTile(
                   leading: Icon(icon, color: _text),
                   title: Text(t('sec_$sec'), style: const TextStyle(fontSize: 15, color: _text)),
-                  trailing: const Icon(Icons.chevron_right, color: _muted),
+                  trailing: Image.asset(
+                    'assets/xiaoxiang/list_icon_enter_normal.png',
+                    width: 14,
+                    height: 14,
+                    errorBuilder: (_, _, _) => const Icon(Icons.chevron_right, color: _muted),
+                  ),
                   onTap: () {
                     if (c.rawEeprom.isEmpty && c.ble.isConnected && !c.busy) {
                       c.onReadEeprom();
@@ -449,7 +449,7 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
-                Text('${c.dirtyRegs.length} изменено', style: const TextStyle(fontWeight: FontWeight.w600, color: _text)),
+                Text('${c.dirtyRegs.length} changed', style: const TextStyle(fontWeight: FontWeight.w600, color: _text)),
                 const Spacer(),
                 FilledButton(
                   style: FilledButton.styleFrom(backgroundColor: _cyan, foregroundColor: Colors.white),
@@ -573,7 +573,6 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
     );
   }
 
-  // 4. DEVICES
   Widget _buildDevicesPage(BmsController c) {
     return Column(
       children: [

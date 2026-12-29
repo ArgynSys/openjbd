@@ -1,40 +1,62 @@
 [Русский](#русский) | [English](#english)
 
-# OpenJBD
+---
 
 ## Русский
 
-В новых версиях XiaoXiang Electric из Google Play производитель убрал большую часть настроек батареи из интерфейса, и приходится либо искать старые моды (где порой перепутаны регистры EEPROM), либо использовать рутованный Android с LSPosed-модулем ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
+В свежих версиях официального XiaoXiang Electric производитель спрятал большую часть настроек батареи. Остаётся либо искать старые моды по форумам (где иногда перепутаны адреса регистров EEPROM и можно случайно записать порог не туда), либо ставить рут и LSPosed-модуль ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
 
-Я сделал **OpenJBD** — полностью открытую (MIT) утилиту для подключения к JBD / XiaoXiang Smart BMS напрямую с ноутбука (Linux / Windows), из терминала и с Android, без аккаунтов, облака, дилерских прав и телеметрии.
+**OpenJBD** — открытая утилита (MIT) для JBD / XiaoXiang Smart BMS под **Android, Linux и Windows** на едином ядре Flutter, плюс терминальный клиент `openjbd-cli`. Без аккаунтов, облака, дилерских паролей и телеметрии.
 
-### Что умеет
+### Зачем и как это устроено (BMS наизнанку)
 
-- **Нативное десктопное приложение (Linux / Windows, Qt6):**
-  - Живой дашборд: общее напряжение, ток, мощность, SOC, циклы, температуры NTC, активные защиты, управление ключами заряда/разряда (`CHG`/`DSG` MOSFET), график в реальном времени и все ячейки с подсветкой `MIN` / `MAX` / `BAL`.
-  - Полный редактор **56 регистров EEPROM** (Protection, Current, Temperature, Balance, Capacity & SOC curve, System, Function & NTC 1..8) с безопасной записью через Factory Mode (`56 78` → `0xFA` → `28 28`) и экспортом/импортом JSON-бэкапов.
-  - Переключение языка на лету: **English / Русский / 简体中文**.
-  - Сервисные команды (`0x0A`) и консоль сырых hex-фреймов.
-- **CLI и TUI для терминала и AI-агентов (`openjbd-cli`):**
-  - Интерактивный терминальный дашборд (`tui`) и машиночитаемый `--json` для скриптов и агентов (`scan`, `status`, `eeprom read/get/set/export/import`, `mosfet`, `control`, `raw`).
-- **Android-приложение (Kotlin + BLE GATT):**
-  - Скан BLE (Android 12+), живая телеметрия, ячейки и переключение MOSFET.
+Внутри одно проверенное ядро протокола: все **56 регистров EEPROM**, формулы контрольных сумм CRC16, коэффициенты пересчёта и последовательность записи через Factory Mode (`56 78` → `0xFA` → `28 28`) сняты напрямую с разобранного официального приложения.
 
-### Скриншоты
+Снаружи можно в один клик выбрать интерфейс, к которому вы привыкли — **выбор запоминается автоматически** (вместе с языком):
 
-| Мониторинг и ячейки (16S) | Консоль фреймов и чтение 56 регистров EEPROM |
+- **Overkill Solar** — чистый чёрный OLED-экран, золотые акценты, 6 нижних вкладок, 5-полосный индикатор сигнала BLE, горизонтальные синие бары ячеек, 4 кнопки чтения/записи/бэкапа и встроенный калькулятор закона Ома (использованы шрифты и лист из APK Overkill Solar v2.0.4).
+- **JK BMS** — тёмно-серые карточки `#222222`, двухконтурный круговой спидометр с пилюлями `V`/`A`, общий тумблер балансира и настройки в виде пилюль с кнопкой `OK`.
+- **XiaoXiang 3.1 (Classic)** — выдвижное меню слева (`menu.xml`), оригинальные иконки и градиентный фон `main_board_bg.png` из `xiaoxiangBMS 3.1.1026`, перенесённый `GaugeView` с 60 делениями и 3 цветных круга.
+- **XiaoXiang (Modern)** — светлая бирюзовая тема (`#00BCE4`) со списком категорий параметров и переходом внутрь каждого раздела.
+
+На экране **UI / About** внутри любого скина собраны:
+- переключение интерфейса и языка (**Русский / English / 简体中文**);
+- короткое описание проекта и ссылка на репозиторий;
+- экспорт и импорт конфига в JSON (буфер обмена или `~/openjbd_backup.json` на ПК);
+- сервисные команды `0x0A`, ручная отправка сырых HEX-фреймов, живой лог `TX`/`RX` и таблица всех 56 регистров EEPROM.
+
+### Кишки протокола
+
+| Параметр | Значение |
 |---|---|
-| ![OpenJBD Dashboard](screenshots/dashboard.png) | ![OpenJBD Controls and Raw Console](screenshots/console.png) |
+| BLE GATT (основной) | Service `0000ff00-...`, Notify `0000ff01-...`, Write `0000ff02-...` |
+| BLE GATT (запасной) | Service `0000ffe0-...`, Notify/Write `0000ffe1-...` |
+| Формат фрейма | `0xDD [A5/5A] [CMD] [LEN] [DATA...] [CRC16_BE] 0x77` |
+| Чтение телеметрии | `0xA5 0x03` (общие данные), `0xA5 0x04` (ячейки), `0xA5 0x05` (имя/HW) |
+| Батчи чтения EEPROM (`0xA5 0xFA`) | `(0,4), (6,2), (8,8), (16,16), (34,6), (44,12), (106,8), (121,2)` |
+| Запись в EEPROM | Вход `5A 00 56 78` → запись `5A FA [REG_HI REG_LO 01 VAL_HI VAL_LO]` → выход `5A 01 28 28` |
 
-### Быстрый старт (Desktop)
+### Запуск и сборка
+
+Готовые сборки (`OpenJBD-Linux`, `OpenJBD-Windows`, `OpenJBD-Android-APK`) собираются автоматически во вкладке **Actions** и в **Releases**.
+
+Из исходников:
 
 ```sh
+# Linux (соберёт flutter_app/ при первом запуске и откроет окно)
 ./openjbd.sh
+
+# Принудительная пересборка Flutter под Linux
+./openjbd.sh --rebuild
+
+# Ручная сборка под нужную платформу
+cd flutter_app
+flutter build linux --release
+flutter build windows --release
+flutter build apk --release
 ```
 
-Либо скачайте готовые сборки (`OpenJBD-Linux`, `OpenJBD-Windows.exe`, `OpenJBD-Android-APK`) из последнего зелёного запуска во вкладке **Actions** (или из **Releases**).
-
-### CLI / TUI и доступ для агентов
+Терминальный клиент / TUI и JSON-вывод для скриптов:
 
 ```sh
 ./openjbd-cli tui
@@ -45,51 +67,70 @@
 ./openjbd-cli mosfet charge on --json
 ```
 
-### Откуда наработки и честное указание вклада
-
-- **Происхождение:** проект вырос из [`ArgynSys/xiaoxiang-params-unlocker`](https://github.com/ArgynSys/xiaoxiang-params-unlocker). BLE GATT UUID (`0000ff00`/`ff01`/`ff02`, `0000ffe0`/`ffe1`), фрейминг `0xDD ... 0x77`, формулы контрольных сумм и адреса всех 56 регистров EEPROM сняты напрямую с разобранного официального приложения, чтобы исключить риск перепутанных регистров.
-- **Авторство и проверка:** идея, постановка задачи и тестирование на реальной 16S-батарее (`SP17S005P17S40A`, SW `3.8`) — **ArgynSys**.
-- **Участие ИИ:** разбор кода декомпилированного APK, реализация Qt6-клиента, CLI/TUI, Android-приложения, юнит-тестов и GitHub Actions CI выполнены в соавторстве с **Google Antigravity** (AI coding assistant).
-
 ### Осторожно
 
-Неправильные пороги тока или напряжения в EEPROM могут вывести батарею из строя. Перед изменением параметров сделайте резервную копию (`Export JSON`) и меняйте только те значения, в которых уверены.
+Ошибочные пороги напряжения или тока в EEPROM могут повредить аккумулятор. Перед правкой сохраняйте резервную копию (`Export JSON` / `Save Config`) и меняйте только те значения, в которых уверены.
+
+### Автор и происхождение
+
+- **Автор:** ArgynSys — идея, разбор протокола, подбор дизайнов и проверка на живой 16S-батарее (`SP17S005P17S40A`, прошивка `3.8`).
+- Выросло из [`ArgynSys/xiaoxiang-params-unlocker`](https://github.com/ArgynSys/xiaoxiang-params-unlocker).
+- Реализация Flutter-клиента, перенос виджетов и CI выполнены совместно с ИИ-ассистентом.
+- Лицензия: **MIT**.
 
 ---
 
 ## English
 
-In newer official **XiaoXiang Electric** releases on Google Play, most battery parameter sections are hidden from the UI, forcing users to either hunt for old modded APKs (some of which mix up EEPROM registers) or use a rooted Android device with an LSPosed module ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
+Newer official XiaoXiang Electric builds hid most battery settings from the UI. That usually pushes people toward old modded APKs from forums (some of which mix up EEPROM register addresses) or rooted Android with an LSPosed module ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
 
-I built **OpenJBD** — a 100% open-source (MIT) utility to connect to JBD / XiaoXiang Smart BMS directly from Linux, Windows, terminal, or Android, with no accounts, cloud, dealer approval, or telemetry.
+**OpenJBD** is an open-source (MIT) utility for JBD / XiaoXiang Smart BMS running on **Android, Linux, and Windows** from a single Flutter codebase, plus a terminal client (`openjbd-cli`). No accounts, cloud, dealer approval, or telemetry.
 
-### Features
+### Inside-Out Architecture & 4 Switchable UIs
 
-- **Native Desktop App (Linux / Windows, Qt6):**
-  - Live dashboard: pack voltage, current, power, SOC, cycles, NTC temperatures, active protections, `CHG`/`DSG` MOSFET switches, real-time sparkline chart, and per-cell bars with `MIN` / `MAX` / `BAL` highlights.
-  - Full **56-register EEPROM editor** (Protection, Current, Temperature, Balance, Capacity & SOC curve, System, Function & NTC 1..8) with safe Factory Mode writes (`56 78` → `0xFA` → `28 28`) and JSON config Export / Import.
-  - Instant language switcher: **English / Русский / 简体中文**.
-  - Maintenance commands (`0x0A`) and raw hex frame console.
-- **CLI & TUI for Terminal and AI Agents (`openjbd-cli`):**
-  - Live curses terminal UI (`tui`) and structured `--json` commands (`scan`, `status`, `eeprom read/get/set/export/import`, `mosfet`, `control`, `raw`).
-- **Native Android App (Kotlin + BLE GATT):**
-  - BLE scan (Android 12+), live telemetry, cell voltages, and MOSFET toggles.
+Under the hood is one audited JBD protocol core: all **56 EEPROM registers**, CRC16 formulas, scaling factors, and the Factory Mode write sequence (`56 78` → `0xFA` → `28 28`) were checked directly against the decompiled official app.
 
-### Screenshots
+On top, you can switch between four different UI layouts in one tap — **your choice and language are saved automatically**:
 
-| Live Dashboard & 16S Cells | Raw Frame Console & 56 EEPROM Registers |
+- **Overkill Solar** — pure black OLED layout, gold accents, 6-tab bottom bar, 5-bar RSSI cards, horizontal blue cell bars, 4 top config buttons, and a working Ohm's Law calculator (using fonts and leaf artwork extracted from Overkill Solar v2.0.4).
+- **JK BMS** — dark gray `#222222` metric cards, dual-ring circular gauge with `V`/`A` pills, master Balancer switch, and pill-style parameter rows with `OK` buttons.
+- **XiaoXiang 3.1 (Classic)** — left navigation drawer (`menu.xml`), original icons and `main_board_bg.png` gradient from `xiaoxiangBMS 3.1.1026`, ported `GaugeView` with 60 radial ticks, and 3 staggered circles.
+- **XiaoXiang (Modern)** — light cyan (`#00BCE4`) theme with drill-down parameter categories.
+
+Every skin includes a **UI / About** hub with skin/language pickers (**English / Русский / 简体中文**), project info, JSON config Export/Import (clipboard or `~/openjbd_backup.json` on desktop), `0x0A` maintenance commands, a raw HEX console with live `TX`/`RX` log, and the full 56-register EEPROM map.
+
+### Protocol Summary
+
+| Item | Value |
 |---|---|
-| ![OpenJBD Dashboard](screenshots/dashboard.png) | ![OpenJBD Controls and Raw Console](screenshots/console.png) |
+| Primary GATT | Service `0000ff00-...`, Notify `0000ff01-...`, Write `0000ff02-...` |
+| Fallback GATT | Service `0000ffe0-...`, Notify/Write `0000ffe1-...` |
+| Frame format | `0xDD [A5/5A] [CMD] [LEN] [DATA...] [CRC16_BE] 0x77` |
+| Telemetry | `0xA5 0x03` (basic info), `0xA5 0x04` (cells), `0xA5 0x05` (hardware/name) |
+| EEPROM read batches (`0xA5 0xFA`) | `(0,4), (6,2), (8,8), (16,16), (34,6), (44,12), (106,8), (121,2)` |
+| EEPROM write | Enter `5A 00 56 78` → write `5A FA [REG_HI REG_LO 01 VAL_HI VAL_LO]` → exit `5A 01 28 28` |
 
-### Quick Start (Desktop)
+### Quick Start & Build
+
+Prebuilt artifacts (`OpenJBD-Linux`, `OpenJBD-Windows`, `OpenJBD-Android-APK`) are built automatically in **GitHub Actions**.
+
+From source:
 
 ```sh
+# Linux (builds flutter_app/ if needed and launches it)
 ./openjbd.sh
+
+# Force rebuild
+./openjbd.sh --rebuild
+
+# Manual release builds
+cd flutter_app
+flutter build linux --release
+flutter build windows --release
+flutter build apk --release
 ```
 
-Prebuilt artifacts (`OpenJBD-Linux`, `OpenJBD-Windows.exe`, `OpenJBD-Android-APK`) are built automatically in **GitHub Actions**.
-
-### CLI / TUI & Agent Usage
+CLI / TUI usage:
 
 ```sh
 ./openjbd-cli tui
@@ -100,16 +141,13 @@ Prebuilt artifacts (`OpenJBD-Linux`, `OpenJBD-Windows.exe`, `OpenJBD-Android-APK
 ./openjbd-cli mosfet charge on --json
 ```
 
-### Background & Transparency
+### Warning
 
-- **Origin:** This project grew out of [`ArgynSys/xiaoxiang-params-unlocker`](https://github.com/ArgynSys/xiaoxiang-params-unlocker). All BLE GATT UUIDs (`0000ff00`/`ff01`/`ff02`, `0000ffe0`/`ffe1`), `0xDD ... 0x77` framing, checksums, and all 56 EEPROM register addresses/scalings were extracted directly from the official app so every register is auditable.
-- **Author & Hardware Testing:** **ArgynSys** — project direction and live hardware verification on a 16S pack (`SP17S005P17S40A`, SW `3.8`).
-- **AI Assistance:** Protocol extraction, Qt6 desktop app, CLI/TUI, Android Kotlin app, unit tests, and CI workflows were co-authored with **Google Antigravity** (AI coding assistant).
+Wrong voltage or current limits in EEPROM can damage your battery. Always export a JSON backup before writing changes.
 
-### Be Careful
+### Author & License
 
-Wrong current or voltage limits in EEPROM can damage your battery. Always export a JSON backup before writing changes.
-
-### License
-
-MIT
+- **Author:** ArgynSys — project direction, protocol audit, UI choices, and live hardware testing on a 16S pack (`SP17S005P17S40A`, SW `3.8`).
+- Origin: [`ArgynSys/xiaoxiang-params-unlocker`](https://github.com/ArgynSys/xiaoxiang-params-unlocker).
+- Flutter app, widget ports, and CI workflows were co-authored with an AI coding assistant.
+- License: **MIT**.

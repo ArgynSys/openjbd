@@ -48,6 +48,22 @@ class JbdI18n {
       'tap_scan': 'Click Scan to find your JBD BMS.',
       'theme_xiaoxiang': 'XiaoXiang',
       'theme_overkill': 'Overkill Dark',
+      'ui_and_about': 'UI Skin & About',
+      'pick_ui_title': 'Interface Skin (saved automatically)',
+      'pick_lang_title': 'Language',
+      'inside_out_title': 'BMS Inside-Out: Protocol, Registers & Raw HEX',
+      'inside_out_desc':
+          'Frames: DD [A5 read / 5A write] [CMD] [LEN] [DATA] [CRC16] 77\n'
+          'GATT UUID: ff00 / ff01 (notify) / ff02 (write) — alt ffe0/ffe1\n'
+          'EEPROM writes enter Factory Mode (56 78), write 0xFA, then exit (28 28).',
+      'about_title': 'About OpenJBD',
+      'about_body':
+          'Author: ArgynSys (github.com/ArgynSys/openjbd). Hardware-tested on a live 16S pack (SP17S005P17S40A, SW 3.8).\n\n'
+          'Why I built this: newer official XiaoXiang builds hid most battery settings, and old modded APKs from forums sometimes mix up EEPROM register addresses. '
+          'OpenJBD turns JBD BMS inside out — all 56 registers, scaling factors, and checksums were checked straight against the official app. '
+          'One clean core with no cloud, accounts, or telemetry, and you can switch between the UI you already know in one tap: Overkill Solar, JK BMS, XiaoXiang 3.1 Classic, or modern XiaoXiang.',
+      'export_backup': 'Export JSON',
+      'import_backup': 'Import JSON',
     },
     'ru': {
       'scan': 'Найти BMS',
@@ -91,6 +107,22 @@ class JbdI18n {
       'tap_scan': 'Нажмите «Найти BMS» для поиска по Bluetooth.',
       'theme_xiaoxiang': 'XiaoXiang',
       'theme_overkill': 'Overkill Dark',
+      'ui_and_about': 'Интерфейс и О проекте',
+      'pick_ui_title': 'Выбор интерфейса (запоминается автоматически)',
+      'pick_lang_title': 'Язык интерфейса и подсказок',
+      'inside_out_title': 'BMS наизнанку: протокол, регистры и HEX',
+      'inside_out_desc':
+          'Фрейм: DD [A5 чтение / 5A запись] [CMD] [LEN] [DATA] [CRC16] 77\n'
+          'GATT UUID: ff00 / ff01 (notify) / ff02 (write) — запасной ffe0/ffe1\n'
+          'Запись в EEPROM: Factory Mode (56 78) → 0xFA → выход (28 28).',
+      'about_title': 'О проекте OpenJBD',
+      'about_body':
+          'Автор: ArgynSys (github.com/ArgynSys/openjbd). Проверено на реальной сборке 16S (SP17S005P17S40A, прошивка 3.8).\n\n'
+          'Зачем это сделано: в новых версиях официального приложения XiaoXiang большую часть настроек спрятали, а в старых модах с форумов иногда перепутаны адреса регистров EEPROM — можно случайно записать порог не туда. '
+          'OpenJBD выворачивает JBD BMS наизнанку: все 56 регистров, коэффициенты пересчёта и формулы контрольных сумм сверены напрямую с кодом официального приложения. '
+          'Внутри одно проверенное ядро без облаков, аккаунтов и телеметрии, а снаружи можно в один клик включить тот интерфейс, к которому вы привыкли — Overkill Solar, JK BMS, классический XiaoXiang 3.1 или новый XiaoXiang.',
+      'export_backup': 'Экспорт JSON',
+      'import_backup': 'Импорт JSON',
     },
     'zh': {
       'scan': '扫描',
@@ -133,6 +165,22 @@ class JbdI18n {
       'tap_scan': '点击“扫描”查找 BMS 设备。',
       'theme_xiaoxiang': 'XiaoXiang',
       'theme_overkill': 'Overkill Dark',
+      'ui_and_about': '界面与关于',
+      'pick_ui_title': '界面风格（自动保存）',
+      'pick_lang_title': '语言',
+      'inside_out_title': 'BMS 底层协议与寄存器',
+      'inside_out_desc':
+          '帧格式：DD [A5 读 / 5A 写] [CMD] [LEN] [DATA] [CRC16] 77\n'
+          'GATT UUID：ff00 / ff01 (notify) / ff02 (write)，兼容 ffe0/ffe1\n'
+          '写入 EEPROM：进入工厂模式 (56 78) → 0xFA → 退出 (28 28)。',
+      'about_title': '关于 OpenJBD',
+      'about_body':
+          '作者：ArgynSys (github.com/ArgynSys/openjbd)。已在真实 16S 电池包 (SP17S005P17S40A，固件 3.8) 上验证。\n\n'
+          '开发初衷：新版官方小象电动隐藏了大部分参数设置，而论坛旧改版有时会弄错 EEPROM 寄存器地址。'
+          'OpenJBD 直接核对官方应用的全部 56 个寄存器、换算系数与校验公式。'
+          '无云端、无账号、无遥测，可一键切换并记住你习惯的界面：Overkill Solar、JK BMS、经典小象 3.1 或新版小象。',
+      'export_backup': '导出 JSON',
+      'import_backup': '导入 JSON',
     },
   };
 

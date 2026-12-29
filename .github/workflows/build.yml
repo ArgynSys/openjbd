@@ -1,4 +1,4 @@
-name: Build OpenJBD (Linux, Windows, Android)
+name: Build OpenJBD (Flutter: Linux, Windows, Android + CLI)
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 jobs:
-  test:
+  test-cli:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,56 +24,6 @@ jobs:
           pytest -v
 
   build-linux:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: |
-          pip install PySide6 bleak pyinstaller
-          pyinstaller --noconfirm --onefile --windowed --add-data "assets:assets" --name OpenJBD-Linux desktop/app.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: OpenJBD-Linux
-          path: dist/OpenJBD-Linux
-
-  build-windows:
-    needs: test
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: |
-          pip install PySide6 bleak pyinstaller
-          pyinstaller --noconfirm --onefile --windowed --icon assets/openjbd.ico --add-data "assets;assets" --name OpenJBD-Windows desktop/app.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: OpenJBD-Windows
-          path: dist/OpenJBD-Windows.exe
-
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - name: Build Debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: OpenJBD-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
-  build-flutter-linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -84,15 +34,15 @@ jobs:
       - working-directory: flutter_app
         run: |
           flutter pub get
-          flutter analyze --no-fatal-infos
+          flutter analyze
           flutter test
           flutter build linux --release
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenJBD-Flutter-Linux
+          name: OpenJBD-Linux
           path: flutter_app/build/linux/x64/release/bundle/
 
-  build-flutter-windows:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -105,10 +55,10 @@ jobs:
           flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenJBD-Flutter-Windows
+          name: OpenJBD-Windows
           path: flutter_app/build/windows/x64/runner/Release/
 
-  build-flutter-android:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -125,23 +75,26 @@ jobs:
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenJBD-Flutter-Android-APK
+          name: OpenJBD-Android-APK
           path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [ build-linux, build-windows, build-android ]
+    needs: [ test-cli, build-linux, build-windows, build-android ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-      - name: Rename Android APK
-        run: cp artifacts/OpenJBD-Android-APK/app-debug.apk artifacts/OpenJBD-Android.apk
+      - name: Package Release Artifacts
+        run: |
+          tar -czf OpenJBD-Linux.tar.gz -C artifacts/OpenJBD-Linux .
+          (cd artifacts/OpenJBD-Windows && zip -r ../../OpenJBD-Windows.zip .)
+          cp artifacts/OpenJBD-Android-APK/app-release.apk OpenJBD-Android.apk
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
-            artifacts/OpenJBD-Linux/OpenJBD-Linux
-            artifacts/OpenJBD-Windows/OpenJBD-Windows.exe
-            artifacts/OpenJBD-Android.apk
+            OpenJBD-Linux.tar.gz
+            OpenJBD-Windows.zip
+            OpenJBD-Android.apk

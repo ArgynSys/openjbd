@@ -36,6 +36,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   universal_ble: ^3.5.2
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -59,7 +60,18 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/xiaoxiang_bg.png
+    - assets/overkill/
+    - assets/xiaoxiang/
+  fonts:
+    - family: OverkillAntDesign
+      fonts:
+        - asset: assets/fonts/OverkillAntDesign.ttf
+    - family: OverkillFA5Solid
+      fonts:
+        - asset: assets/fonts/OverkillFA5Solid.ttf
+    - family: OverkillEntypo
+      fonts:
+        - asset: assets/fonts/OverkillEntypo.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

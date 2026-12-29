@@ -1,6 +1,10 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_ble/universal_ble.dart';
 import 'app_state.dart';
 import 'jbd_ble.dart';
@@ -12,6 +16,7 @@ import 'xiaoxiang_classic_ui.dart';
 import 'xiaoxiang_ui.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const OpenJbdApp());
 }
 
@@ -23,9 +28,10 @@ class OpenJbdApp extends StatefulWidget {
 }
 
 class _OpenJbdAppState extends State<OpenJbdApp> {
+  final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
   final JbdBleClient _ble = JbdBleClient();
   AppStyle _style = AppStyle.overkill;
-  String _lang = 'ru';
+  String _lang = _detectInitialLang();
 
   final List<BleDevice> _devices = [];
   String? _selectedDeviceId;
@@ -49,10 +55,61 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
   final Map<int, TextEditingController> _regControllers = {};
   final TextEditingController _rawHexCtrl = TextEditingController();
 
+  static String _detectInitialLang() {
+    final code = PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    if (code.startsWith('ru')) return 'ru';
+    if (code.startsWith('zh')) return 'zh';
+    if (code.startsWith('en')) return 'en';
+    return 'ru';
+  }
+
   @override
   void initState() {
     super.initState();
     _statusMsg = JbdI18n.tr(_lang, 'tap_scan');
+    _loadPrefs();
+  }
+
+  Future<void> _loadPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedStyle = prefs.getString('ui_style');
+      final savedLang = prefs.getString('ui_lang');
+      if (!mounted) return;
+      setState(() {
+        if (savedStyle != null) {
+          _style = AppStyle.values.firstWhere(
+            (e) => e.name == savedStyle,
+            orElse: () => _style,
+          );
+        }
+        if (savedLang != null && const {'ru', 'en', 'zh'}.contains(savedLang)) {
+          _lang = savedLang;
+          _statusMsg = JbdI18n.tr(_lang, 'tap_scan');
+        }
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _setStyle(AppStyle s) async {
+    setState(() => _style = s);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('ui_style', s.name);
+    } catch (_) {}
+  }
+
+  Future<void> _setLang(String l) async {
+    setState(() {
+      _lang = l;
+      if (!_ble.isConnected && _devices.isEmpty) {
+        _statusMsg = JbdI18n.tr(_lang, 'tap_scan');
+      }
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('ui_lang', l);
+    } catch (_) {}
   }
 
   @override
@@ -234,6 +291,141 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
     }
   }
 
+  String _backupFilePath() {
+    final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? '.';
+    return '$home${Platform.pathSeparator}openjbd_backup.json';
+  }
+
+  void _exportConfig() {
+    final ctx = _navKey.currentContext;
+    if (ctx == null) return;
+    final map = <String, dynamic>{
+      'hw': _hw,
+      'sw': _basic?.swVersion,
+      'registers': {
+        for (final r in JbdProtocol.eepromRegisters)
+          if (_dirtyRegs.containsKey(r.reg) || _rawEeprom.containsKey(r.reg))
+            r.key: JbdProtocol.decodeRegister(r, _dirtyRegs[r.reg] ?? _rawEeprom[r.reg]!),
+      },
+    };
+    final pretty = const JsonEncoder.withIndent('  ').convert(map);
+    showDialog<void>(
+      context: ctx,
+      builder: (dctx) => AlertDialog(
+        backgroundColor: const Color(0xFF171A1F),
+        title: Text(JbdI18n.tr(_lang, 'export_backup'), style: const TextStyle(color: Colors.white)),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              pretty,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Color(0xFF6FD966)),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: pretty));
+              setState(() => _statusMsg = 'Config JSON copied to clipboard');
+              Navigator.pop(dctx);
+            },
+            child: const Text('Copy'),
+          ),
+          if (!Platform.isAndroid && !Platform.isIOS)
+            FilledButton(
+              onPressed: () {
+                try {
+                  final path = _backupFilePath();
+                  File(path).writeAsStringSync(pretty);
+                  setState(() => _statusMsg = 'Saved: $path');
+                } catch (e) {
+                  setState(() => _statusMsg = 'Save error: $e');
+                }
+                Navigator.pop(dctx);
+              },
+              child: const Text('Save ~/openjbd_backup.json'),
+            ),
+          TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('Close')),
+        ],
+      ),
+    );
+  }
+
+  void _importConfig() {
+    final ctx = _navKey.currentContext;
+    if (ctx == null) return;
+    final textCtrl = TextEditingController();
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      try {
+        final f = File(_backupFilePath());
+        if (f.existsSync()) textCtrl.text = f.readAsStringSync();
+      } catch (_) {}
+    }
+
+    showDialog<void>(
+      context: ctx,
+      builder: (dctx) => AlertDialog(
+        backgroundColor: const Color(0xFF171A1F),
+        title: Text(JbdI18n.tr(_lang, 'import_backup'), style: const TextStyle(color: Colors.white)),
+        content: SizedBox(
+          width: 480,
+          child: TextField(
+            controller: textCtrl,
+            maxLines: 12,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Colors.white),
+            decoration: const InputDecoration(
+              hintText: '{"registers": {"cell_ovp_mv": 4180}}',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              try {
+                final decoded = jsonDecode(textCtrl.text) as Map<String, dynamic>;
+                final regsMap = (decoded['registers'] as Map<String, dynamic>?) ?? decoded;
+                var applied = 0;
+                setState(() {
+                  for (final r in JbdProtocol.eepromRegisters) {
+                    final v = regsMap[r.key];
+                    if (v is num && v >= r.minVal && v <= r.maxVal) {
+                      final enc = JbdProtocol.encodeRegister(r, v.toDouble());
+                      if (enc != _rawEeprom[r.reg]) {
+                        _dirtyRegs[r.reg] = enc;
+                      } else {
+                        _dirtyRegs.remove(r.reg);
+                      }
+                      if (r.section != 'Flags') {
+                        final txt = r.step >= 1
+                            ? v.round().toString()
+                            : v.toDouble().toStringAsFixed(r.step < 0.1 ? 2 : 1);
+                        final existing = _regControllers[r.reg];
+                        if (existing != null) {
+                          existing.text = txt;
+                        } else {
+                          _regControllers[r.reg] = TextEditingController(text: txt);
+                        }
+                      }
+                      applied++;
+                    }
+                  }
+                  _statusMsg = 'Imported $applied register(s) (review & Save to BMS)';
+                });
+                Navigator.pop(dctx);
+              } catch (e) {
+                setState(() => _statusMsg = 'Import error: $e');
+              }
+            },
+            child: const Text('Apply'),
+          ),
+        ],
+      ),
+    ).whenComplete(textCtrl.dispose);
+  }
+
   void _onRegEdited(int reg, int rawVal) {
     setState(() {
       if (rawVal != _rawEeprom[reg]) {
@@ -302,14 +494,17 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       onResetSession: _resetSession,
       onReadEeprom: _readEeprom,
       onWriteEeprom: _writeEeprom,
+      onExportConfig: _exportConfig,
+      onImportConfig: _importConfig,
       onRegEdited: _onRegEdited,
       onSendControl: _sendControl,
       onSendRawHex: _sendRawHex,
-      onLangChanged: (l) => setState(() => _lang = l),
-      onStyleChanged: (s) => setState(() => _style = s),
+      onLangChanged: _setLang,
+      onStyleChanged: _setStyle,
     );
 
     return MaterialApp(
+      navigatorKey: _navKey,
       title: 'OpenJBD',
       debugShowCheckedModeBanner: false,
       home: switch (_style) {
