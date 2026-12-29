@@ -10,7 +10,7 @@
 | 1 | Overkill Solar | `com.marchingband.overkillsolar` | `2.0.0` (`versionCode=22`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **INSPECTED & COMPARED** |
 | 2 | JK BMS | — | — | Not installed on connected phones | — | **NOT INSTALLED / NOT TESTED** |
 | 3 | XiaoXiang Classic | `com.jiabaida.bms` | `3.1.1026` (`versionCode=27`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **PARTIALLY INSPECTED** (splash + scan screen) |
-| 4 | XiaoXiang Modern | `com.jiabaida.little_elephant` | `3.2.063` (`versionCode=163`) | Xiaomi Redmi S2 (`720×1440`, `280 dpi`) | Android 13 (API 33) | **PARTIALLY INSPECTED** (DeviceList screen) |
+| 4 | XiaoXiang Modern | `com.jiabaida.little_elephant` | `3.2.063` (`versionCode=163`) | Xiaomi Redmi S2 (`720×1440`, `280 dpi`) | Android 13 (API 33) | **INSPECTED & COMPARED** (`MainV2Activity` + `DeviceList`) |
 
 ---
 
@@ -57,11 +57,14 @@
 
 ## Track 4: XiaoXiang Modern (`com.jiabaida.little_elephant` v3.2.063)
 
-- **Reference screenshots:** `audit/references/xiaoxiang_modern/orig_main.png` (`DeviceList` showing `Battery` / `Screen` tabs, search/QR icons, and `Adil's u5 battery` with `RSSI: -90`).
-- **Observations:**
-  - Top bar color (`#00BCE4` cyan), white card background, and light typography closely match OpenJBD's `XiaoXiang` skin.
-  - Original `DeviceList` includes `Battery` / `Screen` segmented tabs, search icon, QR scanner icon, and `"using wifi"` floating pill — OpenJBD focuses on direct BLE scanning without cloud/WiFi/account clutter.
-- **Direct overlay comparison:** **NOT TESTED** (pending live connected dashboard capture from the original app).
+- **Reference screenshots:** `audit/references/xiaoxiang_modern/` (`orig_main.png` `DeviceList`, `orig_connected.png` `MainV2Activity` RT dashboard, `orig_control.png`, `orig_parameter.png`).
+- **Comparison images:** `audit/references/comparisons/xiaoxiang_modern_overlay.png`, `xiaoxiang_modern_diff.png`.
+- **Objective pixel diff:** **`mean_diff = 15.76%`** (`720×1440`, resized overlay comparison).
+- **Genuine visual discrepancies vs original `MainV2Activity`:**
+  - **Hero header:** Original uses a tall full-width `#00BCE4` cyan hero (~35% height) with a **large centered white SOC arc** (`SOC` + large `%`), left `DeviceList` action, and right icon; OpenJBD uses a compact AppBar + small left-aligned arc inside a white card.
+  - **Content sheet:** Original overlays a rounded white sheet (`borderRadius.top ≈ 24`) directly onto the cyan hero with a **2×2 status dot grid** (`ChgMos`, `Balance`, `DisMos`, `Protection`) followed by a **3-column cyan-icon metric grid** (`TotalVolt`, `Current`, `Power`, `VolHigh`, `VolLow`, `VolDiff`, `AveVol`, `Cycle-Index`).
+  - **Bottom bar order:** Original uses `History` | `Control` | **`RT`** (center) | `Parameter` | `Mine`; OpenJBD uses `Monitor` | `Control` | `Parameter` | `BLE` | `UI / About`.
+  - Original `DeviceList` adds `Battery` / `Screen` tabs, search/QR icons, and `"using wifi"` pill — OpenJBD intentionally focuses on direct BLE without cloud/WiFi clutter.
 
 ---
 
