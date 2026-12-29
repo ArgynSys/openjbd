@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -42,11 +46,14 @@ jobs:
         with:
           name: OpenJBD-Linux
           path: flutter_app/build/linux/x64/release/bundle/
+          if-no-files-found: error
 
   build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -59,11 +66,14 @@ jobs:
         with:
           name: OpenJBD-Windows
           path: flutter_app/build/windows/x64/runner/Release/
+          if-no-files-found: error
 
   build-android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -72,14 +82,49 @@ jobs:
         with:
           channel: 'stable'
           cache: true
-      - name: Decode Release Keystore
+      - name: Validate and decode release signing configuration
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/openjbd-release.jks"
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/openjbd-release.jks" >> "$GITHUB_ENV"
+          set -euo pipefail
+          umask 077
+
+          ANDROID_KEYSTORE_BASE64="${ANDROID_KEYSTORE_BASE64-}"
+          ANDROID_KEYSTORE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD-}"
+          ANDROID_KEY_ALIAS="${ANDROID_KEY_ALIAS-}"
+          ANDROID_KEY_PASSWORD="${ANDROID_KEY_PASSWORD-}"
+
+          if [[ -z "${ANDROID_KEYSTORE_BASE64//[[:space:]]/}" ]]; then
+            echo "::error::Required secret ANDROID_KEYSTORE_BASE64 is missing."
+            exit 1
           fi
+          if [[ -z "${ANDROID_KEYSTORE_PASSWORD//[[:space:]]/}" ]]; then
+            echo "::error::Required secret ANDROID_KEYSTORE_PASSWORD is missing."
+            exit 1
+          fi
+          if [[ -z "${ANDROID_KEY_ALIAS//[[:space:]]/}" ]]; then
+            echo "::error::Required secret ANDROID_KEY_ALIAS is missing."
+            exit 1
+          fi
+          if [[ -z "${ANDROID_KEY_PASSWORD//[[:space:]]/}" ]]; then
+            echo "::error::Required secret ANDROID_KEY_PASSWORD is missing."
+            exit 1
+          fi
+
+          keystore_path="$RUNNER_TEMP/openjbd-release.jks"
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 could not be decoded."
+            exit 1
+          fi
+          if [[ ! -s "$keystore_path" || ! -r "$keystore_path" ]]; then
+            echo "::error::Decoded Android release keystore is missing, empty, or unreadable."
+            exit 1
+          fi
+          printf 'ANDROID_KEYSTORE_PATH=%s\n' "$keystore_path" >> "$GITHUB_ENV"
       - working-directory: flutter_app
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -88,10 +133,57 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release
+      - name: Remove temporary release keystore
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/openjbd-release.jks"
+      - name: Verify release APK signature and certificate
+        env:
+          EXPECTED_CERT_SHA256: 6C:82:6A:B9:DF:C3:D4:A9:9F:0F:7E:55:B0:03:A7:1F:90:B5:4C:0B:64:91:E3:F2:1C:51:1A:BC:8B:35:95:C2
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          apk_path="flutter_app/build/app/outputs/flutter-apk/app-release.apk"
+          if [[ ! -s "$apk_path" ]]; then
+            echo "::error::Release APK was not produced."
+            exit 1
+          fi
+
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [[ -z "$sdk_root" || ! -d "$sdk_root/build-tools" ]]; then
+            echo "::error::Android SDK Build Tools are unavailable; cannot verify the APK signature."
+            exit 1
+          fi
+          apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner -print 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "$apksigner" || ! -x "$apksigner" ]]; then
+            echo "::error::Android apksigner was not found; cannot verify the APK signature."
+            exit 1
+          fi
+
+          if ! verification_output="$("$apksigner" verify --verbose --print-certs "$apk_path" 2>&1)"; then
+            echo "::error::Android APK signature verification failed."
+            exit 1
+          fi
+          certificate_digests="$(printf '%s\n' "$verification_output" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p')"
+          digest_count="$(printf '%s\n' "$certificate_digests" | sed '/^$/d' | wc -l | tr -d '[:space:]')"
+          if [[ "$digest_count" != "1" ]]; then
+            echo "::error::Expected exactly one APK signer certificate."
+            exit 1
+          fi
+
+          actual_fingerprint="$(printf '%s' "$certificate_digests" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')"
+          expected_fingerprint="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [[ "$actual_fingerprint" != "$expected_fingerprint" ]]; then
+            echo "::error::APK signer certificate does not match the pinned production certificate."
+            exit 1
+          fi
+          echo "APK signature and production signer certificate verified."
       - uses: actions/upload-artifact@v4
         with:
           name: OpenJBD-Android-APK
           path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
