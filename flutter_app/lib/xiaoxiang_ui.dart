@@ -5,10 +5,7 @@ import 'inside_about_sheet.dart';
 import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
-/// Modern XiaoXiang UI matching `after.png`:
-/// - Cyan AppBar (#00BCE4), light #F5F7FA / #FFFFFF surfaces
-/// - 5-tab bottom bar: RT | Control | Parameter | BLE | UI / About
-/// - Drill-down Parameter menu using extracted chevron asset
+/// Modern light OpenJBD interface with monitoring and configuration views.
 class XiaoXiangShell extends StatefulWidget {
   final BmsController ctrl;
   const XiaoXiangShell({super.key, required this.ctrl});
@@ -474,12 +471,7 @@ class _XiaoXiangShellState extends State<XiaoXiangShell> {
                 return ListTile(
                   leading: Icon(icon, color: _text),
                   title: Text(t('sec_$sec'), style: const TextStyle(fontSize: 15, color: _text)),
-                  trailing: Image.asset(
-                    'assets/xiaoxiang/list_icon_enter_normal.png',
-                    width: 14,
-                    height: 14,
-                    errorBuilder: (_, _, _) => const Icon(Icons.chevron_right, color: _muted),
-                  ),
+                  trailing: const Icon(Icons.chevron_right, size: 14, color: _muted),
                   onTap: () {
                     if (c.rawEeprom.isEmpty && c.ble.isConnected && !c.busy) {
                       c.onReadEeprom();

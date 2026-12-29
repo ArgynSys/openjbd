@@ -1,16 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'app_state.dart';
-import 'extracted_icons.dart';
 import 'inside_about_sheet.dart';
 import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
-/// Authentic Overkill Solar v2.0.4 UI ported from decompiled JS/assets:
-/// - Real extracted TTF glyphs (AntDesign, FontAwesome5 Solid, Entypo) + leaf.png
-/// - Exact SwGeneric pill switch, BatteryDisplay blue fill box, full-width Battery cell bars
-/// - 6-tab bottom bar: DEVICES | HOME | SETTINGS | RAW | TOOLBOX | UI/ABOUT
-/// - Working Ohm's Law Calculator on TOOLBOX tab
+/// Solar-themed OpenJBD interface with monitoring, configuration, and tools.
 class OverkillShell extends StatefulWidget {
   final BmsController ctrl;
   const OverkillShell({super.key, required this.ctrl});
@@ -82,7 +77,7 @@ class _OverkillShellState extends State<OverkillShell> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(ExtractedIcons.skin, size: 12, color: _gold),
+            const Icon(Icons.palette_outlined, size: 12, color: _gold),
             const SizedBox(width: 4),
             Text(
               '${c.styleLabel} ▾',
@@ -137,12 +132,12 @@ class _OverkillShellState extends State<OverkillShell> {
           selectedFontSize: 10,
           unselectedFontSize: 10,
           items: const [
-            BottomNavigationBarItem(icon: Icon(ExtractedIcons.faLink, size: 18), label: 'DEVICES'),
-            BottomNavigationBarItem(icon: Icon(ExtractedIcons.entypoGauge, size: 20), label: 'HOME'),
-            BottomNavigationBarItem(icon: Icon(ExtractedIcons.faSlidersH, size: 18), label: 'SETTINGS'),
-            BottomNavigationBarItem(icon: Icon(ExtractedIcons.faCrosshairs, size: 18), label: 'RAW'),
-            BottomNavigationBarItem(icon: Icon(ExtractedIcons.faToolbox, size: 18), label: 'TOOLBOX'),
-            BottomNavigationBarItem(icon: Icon(ExtractedIcons.faLifeRing, size: 18), label: 'UI / ABOUT'),
+            BottomNavigationBarItem(icon: Icon(Icons.bluetooth, size: 18), label: 'DEVICES'),
+            BottomNavigationBarItem(icon: Icon(Icons.battery_charging_full, size: 20), label: 'HOME'),
+            BottomNavigationBarItem(icon: Icon(Icons.tune, size: 18), label: 'SETTINGS'),
+            BottomNavigationBarItem(icon: Icon(Icons.code, size: 18), label: 'RAW'),
+            BottomNavigationBarItem(icon: Icon(Icons.calculate_outlined, size: 18), label: 'TOOLBOX'),
+            BottomNavigationBarItem(icon: Icon(Icons.help_outline, size: 18), label: 'UI / ABOUT'),
           ],
         ),
       ),
@@ -515,14 +510,14 @@ class _OverkillShellState extends State<OverkillShell> {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             children: [
-              _topIconBtn(ExtractedIcons.download, 'BMS read', c.busy || !c.ble.isConnected ? null : c.onReadEeprom),
+              _topIconBtn(Icons.file_download_outlined, 'BMS read', c.busy || !c.ble.isConnected ? null : c.onReadEeprom),
               const SizedBox(width: 8),
-              _topIconBtn(ExtractedIcons.folderopen, 'Open Config', c.onImportConfig),
+              _topIconBtn(Icons.folder_open_outlined, 'Open Config', c.onImportConfig),
               const Spacer(),
-              _topIconBtn(ExtractedIcons.save, 'Save Config', c.rawEeprom.isEmpty && c.dirtyRegs.isEmpty ? null : c.onExportConfig),
+              _topIconBtn(Icons.save_outlined, 'Save Config', c.rawEeprom.isEmpty && c.dirtyRegs.isEmpty ? null : c.onExportConfig),
               const SizedBox(width: 8),
               _topIconBtn(
-                ExtractedIcons.upload,
+                Icons.file_upload_outlined,
                 'BMS write',
                 c.busy || c.dirtyRegs.isEmpty ? null : c.onWriteEeprom,
                 invert: c.dirtyRegs.isNotEmpty,
@@ -541,7 +536,7 @@ class _OverkillShellState extends State<OverkillShell> {
                             foregroundColor: _gold,
                             side: const BorderSide(color: _gold),
                           ),
-                          icon: const Icon(ExtractedIcons.download, size: 16),
+                          icon: const Icon(Icons.file_download_outlined, size: 16),
                           label: Text(t('read_eeprom')),
                         )
                       : Text(t('tap_scan'), style: const TextStyle(fontSize: 16, color: _muted)),
@@ -821,12 +816,7 @@ class _OverkillShellState extends State<OverkillShell> {
             padding: const EdgeInsets.all(16),
             children: [
               Center(
-                child: Image.asset(
-                  'assets/overkill/leaf.png',
-                  width: 72,
-                  height: 72,
-                  errorBuilder: (_, _, _) => const Icon(ExtractedIcons.faBolt, color: Colors.green, size: 48),
-                ),
+                child: const Icon(Icons.battery_charging_full, color: Colors.green, size: 48),
               ),
               const SizedBox(height: 10),
               Row(
@@ -891,7 +881,7 @@ class _OverkillShellState extends State<OverkillShell> {
   }
 }
 
-/// Exact Overkill Solar `SwGeneric` rectangular pill toggle (48x24, radius 10).
+/// Compact rounded toggle used in the configuration editor.
 class _OverkillSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Installation and support guidance
+    url: https://github.com/ArgynSys/openjbd/blob/main/SUPPORT.md
+    about: Check setup and safe-reporting guidance before filing an issue.

@@ -80,9 +80,9 @@ class BmsController {
   });
 
   String get styleLabel => switch (style) {
-        AppStyle.overkill => 'Overkill Solar',
-        AppStyle.jkBms => 'JK BMS',
-        AppStyle.xiaoxiangClassic => 'XiaoXiang 3.1',
-        AppStyle.xiaoxiang => 'XiaoXiang',
+        AppStyle.overkill => 'Solar Night',
+        AppStyle.jkBms => 'Graphite',
+        AppStyle.xiaoxiangClassic => 'Classic Blue',
+        AppStyle.xiaoxiang => 'Modern Light',
       };
 }

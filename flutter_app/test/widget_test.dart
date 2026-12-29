@@ -26,33 +26,33 @@ void main() {
     await tester.pumpWidget(const OpenJbdApp());
     await tester.pumpAndSettle();
 
-    // Default skin is Overkill Solar
+    // Default skin is Solar Night
     expect(find.textContaining('OpenJBD'), findsWidgets);
 
-    // Open UI / About hub via Overkill skin pill
-    await tester.tap(find.textContaining('Overkill Solar').first);
+    // Open the UI / About hub from the active theme control.
+    await tester.tap(find.textContaining('Solar Night').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('ArgynSys'), findsWidgets);
 
-    // Switch to JK BMS
-    await tester.tap(find.text('JK BMS').first);
+    // Switch to Graphite
+    await tester.tap(find.text('Graphite').first);
     await tester.pumpAndSettle();
     var prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('ui_style'), AppStyle.jkBms.name);
     expect(find.text('Home'), findsOneWidget);
 
-    // Open UI modal from JK BMS and switch to XiaoXiang 3.1
+    // Open UI modal from Graphite and switch to Classic Blue
     await tester.tap(find.text('UI').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('XiaoXiang 3.1').first);
+    await tester.tap(find.text('Classic Blue').first);
     await tester.pumpAndSettle();
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('ui_style'), AppStyle.xiaoxiangClassic.name);
 
-    // Open UI modal from XiaoXiang 3.1 and switch to XiaoXiang
+    // Open UI modal from Classic Blue and switch to Modern Light
     await tester.tap(find.text('UI').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('XiaoXiang').first);
+    await tester.tap(find.text('Modern Light').first);
     await tester.pumpAndSettle();
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('ui_style'), AppStyle.xiaoxiang.name);

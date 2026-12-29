@@ -1,0 +1,77 @@
+name: Bug report
+description: Report a reproducible problem in OpenJBD.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share only information needed to reproduce the issue. Do not include serial numbers, Bluetooth addresses, private backups, credentials, or full HEX/BLE logs.
+  - type: input
+    id: bms_model
+    attributes:
+      label: BMS model
+      description: Exact model if known; "unknown" is fine.
+      placeholder: JBD / XiaoXiang model or unknown
+    validations:
+      required: false
+  - type: input
+    id: hardware_firmware
+    attributes:
+      label: BMS hardware and firmware version
+      description: Optional; do not include a serial number.
+    validations:
+      required: false
+  - type: input
+    id: operating_system
+    attributes:
+      label: Host device and operating system
+      placeholder: Android 14 / Pixel 7, Ubuntu 24.04, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: OpenJBD version
+      placeholder: v2.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection type
+      options:
+        - Bluetooth LE
+        - Other
+        - Not connected
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the screen or command involved and the minimum steps needed.
+      placeholder: "1. Open...\n2. Tap...\n3. Observe..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Optional screenshot or sanitized log excerpt
+      description: Redact identifiers and unrelated battery/configuration details. Do not attach full HEX/BLE traffic by default.
+    validations:
+      required: false
