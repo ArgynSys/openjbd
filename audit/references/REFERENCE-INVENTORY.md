@@ -42,7 +42,11 @@
 - **Installed on:** Google Pixel 7 (Android 17) & Xiaomi Redmi S2 (Android 13) from owner-supplied `JK-BMS-Android-6.3.01-build-275.apk`.
 - **Reference screenshot:** `audit/references/jk_bms/orig_main.png` (initial `SplashActivity` → oversized `User Privacy Policy Summary` dialog).
 - **Hardware compatibility:** JK BMS uses its own protocol and is **not compatible** with the owner's JBD `SP17S005P17S40A` pack; used strictly as a visual design reference.
-- **Note on privacy dialog:** Kept untouched for the owner to accept/decline. Full live overlay comparison of the JK dashboard is **NOT TESTED** (pending acceptance of the privacy prompt; OpenJBD's `JK BMS` skin was modeled from the owner's JK BMS reference screenshots).
+- **APK resource inspection (`jadx --no-src` — read-only, no code copied):**
+  - **Main shell (`activity_main.xml`):** `#122029` top bar, `#000000` background, `#333333` bottom bar with 3 tabs (`Status` | `Home` | `Settings`) and a **`#19FF01`** bottom active indicator bar.
+  - **Official palette (`colors.xml`):** `#122029` (header), `#212E30` (teal-dark), `#2F2F2F` / `#323234` / `#38383A` (cards), `#19FF01` (neon green), `#47BE50` (green), `#19C689` (teal-green), `#95CDFC` (high cell blue), `#F6A826` (warning amber), `#FF1616` (alert red).
+  - **Control/Settings actions seen in `values-en/strings.xml`:** Charge/Discharge MOS toggles, Balancer control, Emergency mode, remote/APP on-off states, password verification/change.
+- **Discrepancies vs OpenJBD `JK BMS` skin:** OpenJBD uses `#0E1A1A` top bar (vs `#122029`), `#1A1A1A` bottom bar (vs `#333333`), `#2EE64B` active icon tint (without the `#19FF01` bottom indicator strip), and adds a 4th `UI / About` tab. Live dashboard overlay comparison remains **NOT TESTED** because the app is blocked by the privacy/Bluetooth gate without JK hardware.
 
 ---
 
