@@ -1,161 +1,214 @@
-[Русский](#русский) | [English](#english)
+# OpenJBD
+
+Open-source JBD BMS software for monitoring and configuring JBD / XiaoXiang Smart BMS over Bluetooth LE. OpenJBD includes a Flutter client for Android, Linux, and Windows, plus a Python CLI/TUI for terminal workflows.
+
+[![Latest release](https://img.shields.io/github/v/release/ArgynSys/openjbd?display_name=tag)](https://github.com/ArgynSys/openjbd/releases/latest)
+[![MIT license](https://img.shields.io/github/license/ArgynSys/openjbd)](LICENSE)
+[![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20Linux%20%7C%20Windows-3978C5)](#supported-platforms)
+[![CI](https://github.com/ArgynSys/openjbd/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ArgynSys/openjbd/actions/workflows/build.yml)
+
+[English](#english) | [Русский](#русский)
+
+**Download OpenJBD v2.0.0:** [Android APK](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk) · [Linux](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz) · [Windows](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
+
+> **Graphite** is a visual preset only; OpenJBD does not support JK BMS hardware or protocol.
+>
+> The published v2.0.0 binaries predate this source cleanup and still contain retired visual assets. Cleaned v2.0.1 binaries have not been built or published.
+
+## Screenshots
+
+<p align="center">
+  <a href="screenshots/openjbd-linux.png"><img src="screenshots/openjbd-linux.png" width="80%" alt="OpenJBD running on Linux, showing its disconnected JBD BMS monitor" /></a>
+</p>
+
+This is a genuine OpenJBD desktop capture; no BMS is connected.
+
+## English
+
+OpenJBD is a Bluetooth LE client and LiFePO4 battery monitor for compatible **JBD Smart BMS / XiaoXiang BMS** devices. It brings live pack and cell readings, configuration tools, and local JSON backups to Android, Linux, and Windows, without requiring a vendor account or cloud service.
+
+### Features
+
+| Area | What it provides |
+| --- | --- |
+| Monitoring | Pack voltage/current, state of charge, temperatures, protection state, and cell voltages |
+| Configuration | EEPROM parameter viewer/editor with JSON import/export and an explicit write workflow |
+| Terminal | Python CLI/TUI, including JSON output for scripts |
+| Appearance | Four OpenJBD themes: Solar Night, Graphite, Classic Blue, and Modern Light |
+| Languages | English, Russian, and Simplified Chinese |
+
+### Supported platforms
+
+| Platform | Client | Notes |
+| --- | --- | --- |
+| Android | Flutter app | Android 7.0 / API 24 or later; Bluetooth LE required to connect |
+| Linux | Flutter app and Python CLI/TUI | Linux release bundle and source build are provided |
+| Windows | Flutter app | Windows release bundle and source build are provided |
+
+OpenJBD does not currently publish iOS or macOS builds. The bundled `openjbd-cli` launcher is a POSIX shell script; the documented CLI/TUI setup targets Linux.
+
+### Hardware compatibility and testing
+
+OpenJBD communicates with JBD / XiaoXiang protocol devices. **Compatibility is not universal across all products sold as JBD-compatible.** The repository records read-only BLE telemetry testing with a 16-series `SP17S005P17S40A` BMS running firmware 3.8, using a Google Pixel 7 (Android 17) and Xiaomi Redmi S2 (Android 13). The documented hardware-in-the-loop run used build `62959bc`; it did not test EEPROM writes, MOSFET changes, or service commands. Other models and firmware versions are unverified unless noted in the [compatibility matrix](docs/COMPATIBILITY.md).
+
+No separate community-reported model list is currently documented. Please report additional models using the [hardware compatibility form](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml). The Graphite visual preset does not imply JK BMS protocol or hardware support.
+
+### Downloads
+
+The current GitHub release is **v2.0.0**. Download the matching artifact from [Releases](https://github.com/ArgynSys/openjbd/releases/latest):
+
+- [Android APK](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk)
+- [Linux archive](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz)
+- [Windows archive](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
+
+### Installation
+
+- **Android:** download the APK from Releases, install it, and grant the requested Bluetooth permissions when connecting.
+- **Linux:** extract the release archive and run `openjbd_app` from the extracted bundle.
+- **Windows:** extract the complete ZIP folder and run `openjbd_app.exe`.
+- **From source, CLI/TUI, and troubleshooting:** see [Installation](docs/INSTALLATION.md).
+
+### CLI / TUI
+
+The Python terminal client supports BLE scanning, telemetry, EEPROM read/export/import, and control operations. On Linux, set up its virtual environment as described in [Installation](docs/INSTALLATION.md), then for example:
+
+```sh
+./openjbd-cli scan --json
+./openjbd-cli status --json
+./openjbd-cli tui
+./openjbd-cli eeprom read --json
+./openjbd-cli eeprom export ~/openjbd_backup.json
+```
+
+Commands that write configuration or change BMS state can affect battery operation. Review the command and its effects before confirming it.
+
+### Battery safety
+
+Incorrect voltage or current limits can damage a battery or connected equipment. Export a configuration backup before changing EEPROM values, use only settings you understand, and verify any change against the battery and BMS manufacturer's requirements. OpenJBD is a utility, not a certified protection system; do not rely on it as the sole means of battery safety.
+
+### Privacy
+
+The current Android manifest requests Bluetooth permissions (and legacy location permissions on Android 11 and earlier for BLE scanning); it does not declare Internet access. The app communicates with a nearby BMS over BLE, stores the selected interface and language locally, and creates a JSON backup only when you choose to export it. No analytics, account, cloud-sync, or telemetry code was found in the repository. Treat exported backups as sensitive configuration and share them only after reviewing their contents.
+
+### Build from source
+
+Install Flutter with the Dart SDK version required by [`flutter_app/pubspec.yaml`](flutter_app/pubspec.yaml). Then:
+
+```sh
+cd flutter_app
+flutter pub get
+flutter analyze
+flutter test
+flutter build linux --release
+```
+
+For other targets, use `flutter build windows --release` or `flutter build apk --release`. Linux builds also need the native packages listed in the [CI workflow](.github/workflows/build.yml). The Python CLI tests run with `pytest`.
+
+### Contributing
+
+Bug fixes, documentation improvements, and carefully tested compatibility reports are welcome. Read [Contributing](CONTRIBUTING.md) before opening a pull request.
+
+### Bug reports and support
+
+Use the [bug report form](https://github.com/ArgynSys/openjbd/issues/new?template=bug_report.yml), [hardware compatibility form](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml), or [feature request form](https://github.com/ArgynSys/openjbd/issues/new?template=feature_request.yml). See [Support](SUPPORT.md) for troubleshooting and safe reporting guidance. Do not include private information, BMS serial numbers, or unredacted communication logs.
+
+### License and credits
+
+OpenJBD source code is distributed under the [MIT License](LICENSE). The project is maintained by ArgynSys, with AI-assisted development acknowledged in the project history. Third-party visual assets and reference captures have been removed from the current source tree; historical provenance, remaining dependencies, and trademark references are documented in [Third-party notices](THIRD_PARTY_NOTICES.md). The MIT license does not apply to third-party material in Git history or the existing v2.0.0 release artifacts.
 
 ---
 
 ## Русский
 
-В свежих версиях официального XiaoXiang Electric производитель спрятал большую часть настроек батареи. Остаётся либо искать старые моды по форумам (где иногда перепутаны адреса регистров EEPROM и можно случайно записать порог не туда), либо ставить рут и LSPosed-модуль ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
+OpenJBD — Bluetooth LE-клиент и монитор LiFePO4-батареи для совместимых **JBD Smart BMS / XiaoXiang BMS**. Приложение показывает параметры батареи и ячеек, предоставляет инструменты настройки и локальные JSON-резервные копии для Android, Linux и Windows без аккаунта производителя и облачной синхронизации.
 
-**OpenJBD** — открытая утилита (MIT) для JBD / XiaoXiang Smart BMS под **Android, Linux и Windows** на едином ядре Flutter, плюс терминальный клиент `openjbd-cli`. Без аккаунтов, облака, дилерских паролей и телеметрии.
+### Возможности
 
-| Overkill Solar | JK BMS | XiaoXiang 3.1 | XiaoXiang | Interface & About |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="screenshots/overkill.png" width="170" /> | <img src="screenshots/jk_bms.png" width="170" /> | <img src="screenshots/xiaoxiang_classic.png" width="170" /> | <img src="screenshots/xiaoxiang_modern.png" width="170" /> | <img src="screenshots/interface_about.png" width="170" /> |
+| Раздел | Возможности |
+| --- | --- |
+| Мониторинг | Напряжение и ток батареи, уровень заряда, температуры, защиты и напряжения ячеек |
+| Настройка | Просмотр и редактирование EEPROM с импортом/экспортом JSON |
+| Терминал | Python CLI/TUI, включая JSON-вывод для скриптов |
+| Внешний вид | Четыре темы OpenJBD: Солнечная ночь, Графит, Классический синий и Светлый современный |
+| Языки | Английский, русский и упрощённый китайский |
 
-### Зачем и как это устроено (BMS наизнанку)
+**Важно:** тема «Графит» меняет только внешний вид. OpenJBD использует протокол JBD / XiaoXiang и не поддерживает оборудование или протокол JK BMS.
 
-Внутри одно проверенное ядро протокола: все **56 регистров EEPROM**, формулы контрольных сумм CRC16, коэффициенты пересчёта и последовательность записи через Factory Mode (`56 78` → `0xFA` → `28 28`) сняты напрямую с разобранного официального приложения.
+### Поддерживаемые платформы
 
-Снаружи можно в один клик выбрать интерфейс, к которому вы привыкли — **выбор запоминается автоматически** (вместе с языком):
+| Платформа | Клиент | Примечания |
+| --- | --- | --- |
+| Android | Приложение Flutter | Android 7.0 / API 24 или новее; для подключения нужен Bluetooth LE |
+| Linux | Приложение Flutter и Python CLI/TUI | Доступны архив сборки и сборка из исходников |
+| Windows | Приложение Flutter | Доступны архив сборки и сборка из исходников |
 
-- **Overkill Solar** — чистый чёрный OLED-экран, золотые акценты, 6 нижних вкладок, 5-полосный индикатор сигнала BLE, горизонтальные синие бары ячеек, 4 кнопки чтения/записи/бэкапа и встроенный калькулятор закона Ома (использованы шрифты и лист из APK Overkill Solar v2.0.4).
-- **JK BMS** — тёмно-серые карточки `#222222`, двухконтурный круговой спидометр с пилюлями `V`/`A`, общий тумблер балансира и настройки в виде пилюль с кнопкой `OK`.
-- **XiaoXiang 3.1 (Classic)** — выдвижное меню слева (`menu.xml`), оригинальные иконки и градиентный фон `main_board_bg.png` из `xiaoxiangBMS 3.1.1026`, перенесённый `GaugeView` с 60 делениями и 3 цветных круга.
-- **XiaoXiang (Modern)** — светлая бирюзовая тема (`#00BCE4`) со списком категорий параметров и переходом внутрь каждого раздела.
+Сборки для iOS и macOS сейчас не публикуются. Скрипт `openjbd-cli` использует POSIX shell; документированная установка CLI/TUI рассчитана на Linux.
 
-На экране **UI / About** внутри любого скина собраны:
-- переключение интерфейса и языка (**Русский / English / 简体中文**);
-- короткое описание проекта и ссылка на репозиторий;
-- экспорт и импорт конфига в JSON (буфер обмена или `~/openjbd_backup.json` на ПК);
-- сервисные команды `0x0A`, ручная отправка сырых HEX-фреймов, живой лог `TX`/`RX` и таблица всех 56 регистров EEPROM.
+### Совместимость и тестирование оборудования
 
-### Кишки протокола
+OpenJBD обменивается данными с устройствами, использующими протокол JBD / XiaoXiang. **Совместимость не гарантируется для всех устройств, продаваемых как совместимые с JBD.** В репозитории описано read-only тестирование BLE-телеметрии на 16S BMS `SP17S005P17S40A` с прошивкой 3.8: Google Pixel 7 (Android 17) и Xiaomi Redmi S2 (Android 13). В документированном тесте использовалась сборка `62959bc`; запись EEPROM, переключение MOSFET и сервисные команды не проверялись. Другие модели и версии прошивок не подтверждены, если иное не указано в [матрице совместимости](docs/COMPATIBILITY.md).
 
-| Параметр | Значение |
-|---|---|
-| BLE GATT (основной) | Service `0000ff00-...`, Notify `0000ff01-...`, Write `0000ff02-...` |
-| BLE GATT (запасной) | Service `0000ffe0-...`, Notify/Write `0000ffe1-...` |
-| Формат фрейма | `0xDD [A5/5A] [CMD] [LEN] [DATA...] [CRC16_BE] 0x77` |
-| Чтение телеметрии | `0xA5 0x03` (общие данные), `0xA5 0x04` (ячейки), `0xA5 0x05` (имя/HW) |
-| Батчи чтения EEPROM (`0xA5 0xFA`) | `(0,4), (6,2), (8,8), (16,16), (34,6), (44,12), (106,8), (121,2)` |
-| Запись в EEPROM | Вход `5A 00 56 78` → запись `5A FA [REG_HI REG_LO 01 VAL_HI VAL_LO]` → выход `5A 01 28 28` |
+Отдельный список моделей, подтверждённых сообществом, пока не ведётся. Сообщить о модели можно через [форму совместимости](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml). Тема «Графит» не означает поддержку протокола или устройств JK BMS.
 
-### Запуск и сборка
+### Загрузка
 
-Готовые сборки (`OpenJBD-Linux.tar.gz`, `OpenJBD-Windows.zip`, `OpenJBD-Android.apk`) доступны в [Releases](https://github.com/ArgynSys/openjbd/releases) и собираются автоматически в [Actions](https://github.com/ArgynSys/openjbd/actions). На Android автообновления из GitHub удобно настроить через [Obtainium](https://github.com/ImranR98/Obtainium).
+Текущий выпуск GitHub — **v2.0.0**. Опубликованные бинарные файлы этой версии выпущены до очистки исходного кода и всё ещё содержат удалённые визуальные ресурсы; очищенные сборки v2.0.1 ещё не созданы и не опубликованы. Выберите подходящий файл в разделе [Releases](https://github.com/ArgynSys/openjbd/releases/latest):
 
-Из исходников:
+- [APK для Android](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk)
+- [Архив для Linux](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz)
+- [Архив для Windows](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
 
-```sh
-# Linux (соберёт flutter_app/ при первом запуске и откроет окно)
-./openjbd.sh
+### Установка
 
-# Принудительная пересборка Flutter под Linux
-./openjbd.sh --rebuild
+- **Android:** скачайте APK из Releases, установите и разрешите Bluetooth при подключении.
+- **Linux:** распакуйте архив и запустите `openjbd_app` из папки сборки.
+- **Windows:** распакуйте ZIP целиком и запустите `openjbd_app.exe`.
+- **Исходный код, CLI/TUI и устранение проблем:** [руководство по установке](docs/INSTALLATION.md).
 
-# Ручная сборка под нужную платформу
-cd flutter_app
-flutter build linux --release
-flutter build windows --release
-flutter build apk --release
-```
+### CLI / TUI
 
-Терминальный клиент / TUI и JSON-вывод для скриптов:
+Терминальный Python-клиент умеет искать BLE-устройства, читать телеметрию, читать и переносить конфигурацию EEPROM, а также выполнять команды управления. После настройки окружения по [руководству](docs/INSTALLATION.md) примеры для Linux:
 
 ```sh
-./openjbd-cli tui
 ./openjbd-cli scan --json
 ./openjbd-cli status --json
-./openjbd-cli eeprom read --json
-./openjbd-cli eeprom set cell_ovp_mv=4180 --yes --json
-./openjbd-cli mosfet charge on --json
-```
-
-### Осторожно
-
-Ошибочные пороги напряжения или тока в EEPROM могут повредить аккумулятор. Перед правкой сохраняйте резервную копию (`Export JSON` / `Save Config`) и меняйте только те значения, в которых уверены.
-
-### Автор и происхождение
-
-- **Автор:** ArgynSys — идея, разбор протокола, подбор дизайнов и проверка на живой 16S-батарее (`SP17S005P17S40A`, прошивка `3.8`).
-- Выросло из [`ArgynSys/xiaoxiang-params-unlocker`](https://github.com/ArgynSys/xiaoxiang-params-unlocker).
-- Реализация Flutter-клиента, перенос виджетов и CI выполнены совместно с ИИ-ассистентом.
-- Лицензия: **MIT**.
-
----
-
-## English
-
-Newer official XiaoXiang Electric builds hid most battery settings from the UI. That usually pushes people toward old modded APKs from forums (some of which mix up EEPROM register addresses) or rooted Android with an LSPosed module ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
-
-**OpenJBD** is an open-source (MIT) utility for JBD / XiaoXiang Smart BMS running on **Android, Linux, and Windows** from a single Flutter codebase, plus a terminal client (`openjbd-cli`). No accounts, cloud, dealer approval, or telemetry.
-
-| Overkill Solar | JK BMS | XiaoXiang 3.1 | XiaoXiang | Interface & About |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="screenshots/overkill.png" width="170" /> | <img src="screenshots/jk_bms.png" width="170" /> | <img src="screenshots/xiaoxiang_classic.png" width="170" /> | <img src="screenshots/xiaoxiang_modern.png" width="170" /> | <img src="screenshots/interface_about.png" width="170" /> |
-
-### Inside-Out Architecture & 4 Switchable UIs
-
-Under the hood is one audited JBD protocol core: all **56 EEPROM registers**, CRC16 formulas, scaling factors, and the Factory Mode write sequence (`56 78` → `0xFA` → `28 28`) were checked directly against the decompiled official app.
-
-On top, you can switch between four different UI layouts in one tap — **your choice and language are saved automatically**:
-
-- **Overkill Solar** — pure black OLED layout, gold accents, 6-tab bottom bar, 5-bar RSSI cards, horizontal blue cell bars, 4 top config buttons, and a working Ohm's Law calculator (using fonts and leaf artwork extracted from Overkill Solar v2.0.4).
-- **JK BMS** — dark gray `#222222` metric cards, dual-ring circular gauge with `V`/`A` pills, master Balancer switch, and pill-style parameter rows with `OK` buttons.
-- **XiaoXiang 3.1 (Classic)** — left navigation drawer (`menu.xml`), original icons and `main_board_bg.png` gradient from `xiaoxiangBMS 3.1.1026`, ported `GaugeView` with 60 radial ticks, and 3 staggered circles.
-- **XiaoXiang (Modern)** — light cyan (`#00BCE4`) theme with drill-down parameter categories.
-
-Every skin includes a **UI / About** hub with skin/language pickers (**English / Русский / 简体中文**), project info, JSON config Export/Import (clipboard or `~/openjbd_backup.json` on desktop), `0x0A` maintenance commands, a raw HEX console with live `TX`/`RX` log, and the full 56-register EEPROM map.
-
-### Protocol Summary
-
-| Item | Value |
-|---|---|
-| Primary GATT | Service `0000ff00-...`, Notify `0000ff01-...`, Write `0000ff02-...` |
-| Fallback GATT | Service `0000ffe0-...`, Notify/Write `0000ffe1-...` |
-| Frame format | `0xDD [A5/5A] [CMD] [LEN] [DATA...] [CRC16_BE] 0x77` |
-| Telemetry | `0xA5 0x03` (basic info), `0xA5 0x04` (cells), `0xA5 0x05` (hardware/name) |
-| EEPROM read batches (`0xA5 0xFA`) | `(0,4), (6,2), (8,8), (16,16), (34,6), (44,12), (106,8), (121,2)` |
-| EEPROM write | Enter `5A 00 56 78` → write `5A FA [REG_HI REG_LO 01 VAL_HI VAL_LO]` → exit `5A 01 28 28` |
-
-### Quick Start & Build
-
-Prebuilt binaries (`OpenJBD-Linux.tar.gz`, `OpenJBD-Windows.zip`, `OpenJBD-Android.apk`) are available in [Releases](https://github.com/ArgynSys/openjbd/releases) and built automatically via [Actions](https://github.com/ArgynSys/openjbd/actions). On Android, you can track GitHub updates automatically with [Obtainium](https://github.com/ImranR98/Obtainium).
-
-From source:
-
-```sh
-# Linux (builds flutter_app/ if needed and launches it)
-./openjbd.sh
-
-# Force rebuild
-./openjbd.sh --rebuild
-
-# Manual release builds
-cd flutter_app
-flutter build linux --release
-flutter build windows --release
-flutter build apk --release
-```
-
-CLI / TUI usage:
-
-```sh
 ./openjbd-cli tui
-./openjbd-cli scan --json
-./openjbd-cli status --json
 ./openjbd-cli eeprom read --json
-./openjbd-cli eeprom set cell_ovp_mv=4180 --yes --json
-./openjbd-cli mosfet charge on --json
+./openjbd-cli eeprom export ~/openjbd_backup.json
 ```
 
-### Warning
+Запись настроек и команды управления могут изменить работу батареи. Перед подтверждением проверьте команду и её последствия.
 
-Wrong voltage or current limits in EEPROM can damage your battery. Always export a JSON backup before writing changes.
+### Безопасность батареи
 
-### Author & License
+Неверные ограничения напряжения или тока могут повредить аккумулятор или подключённое оборудование. Перед изменением EEPROM сохраните резервную копию, меняйте только понятные вам параметры и сверяйте их с требованиями производителя батареи и BMS. OpenJBD не является сертифицированной системой защиты; не полагайтесь только на него для обеспечения безопасности батареи.
 
-- **Author:** ArgynSys — project direction, protocol audit, UI choices, and live hardware testing on a 16S pack (`SP17S005P17S40A`, SW `3.8`).
-- Origin: [`ArgynSys/xiaoxiang-params-unlocker`](https://github.com/ArgynSys/xiaoxiang-params-unlocker).
-- Flutter app, widget ports, and CI workflows were co-authored with an AI coding assistant.
-- License: **MIT**.
+### Конфиденциальность
+
+Текущий Android-манифест запрашивает разрешения Bluetooth (а на Android 11 и старше — устаревшие разрешения геолокации для BLE-сканирования); доступ к Интернету не объявлен. Приложение обменивается данными с находящейся рядом BMS по BLE, локально сохраняет выбранную тему и язык, а JSON-резервную копию создаёт только по запросу пользователя. В репозитории не обнаружены аналитика, аккаунты, облачная синхронизация или код телеметрии. Перед передачей резервной копии проверьте её содержимое: это конфигурационные данные.
+
+### Сборка из исходников
+
+Установите Flutter с версией Dart SDK, указанной в [`flutter_app/pubspec.yaml`](flutter_app/pubspec.yaml), затем:
+
+```sh
+cd flutter_app
+flutter pub get
+flutter analyze
+flutter test
+flutter build linux --release
+```
+
+Для других платформ используйте `flutter build windows --release` или `flutter build apk --release`. Для сборки Linux также нужны системные пакеты из [CI workflow](.github/workflows/build.yml). Python-тесты CLI запускаются через `pytest`.
+
+### Участие в проекте
+
+Приветствуются исправления ошибок, улучшения документации и проверенные отчёты о совместимости. Перед pull request прочитайте [руководство для участников](CONTRIBUTING.md).
+
+### Ошибки и поддержка
+
+Используйте [форму ошибки](https://github.com/ArgynSys/openjbd/issues/new?template=bug_report.yml), [форму совместимости](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml) или [форму предложения](https://github.com/ArgynSys/openjbd/issues/new?template=feature_request.yml). Порядок обращения и безопасной публикации данных описан в [SUPPORT.md](SUPPORT.md). Не публикуйте личную информацию, серийные номера BMS или неотредактированные логи обмена.
+
+### Лицензия и авторство
+
+Исходный код OpenJBD распространяется по [лицензии MIT](LICENSE). Автор проекта — ArgynSys; участие ИИ-ассистента отражено в истории проекта. Сторонние визуальные ресурсы и снимки удалены из текущего дерева исходников; историческое происхождение, зависимости и товарные знаки описаны в [уведомлении о сторонних материалах](THIRD_PARTY_NOTICES.md). Лицензия MIT не распространяется на материалы в истории Git или существующих бинарных файлах v2.0.0.

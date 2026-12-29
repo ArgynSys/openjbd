@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:universal_ble/universal_ble.dart';
 import 'jbd_ble.dart';
+import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
 enum AppStyle { overkill, jkBms, xiaoxiangClassic, xiaoxiang }
@@ -79,10 +80,13 @@ class BmsController {
     required this.onStyleChanged,
   });
 
-  String get styleLabel => switch (style) {
-        AppStyle.overkill => 'Overkill Solar',
-        AppStyle.jkBms => 'JK BMS',
-        AppStyle.xiaoxiangClassic => 'XiaoXiang 3.1',
-        AppStyle.xiaoxiang => 'XiaoXiang',
-      };
+  String get styleLabel {
+    final key = switch (style) {
+      AppStyle.overkill => 'theme_overkill',
+      AppStyle.jkBms => 'theme_graphite',
+      AppStyle.xiaoxiangClassic => 'theme_classic_blue',
+      AppStyle.xiaoxiang => 'theme_xiaoxiang',
+    };
+    return JbdI18n.tr(lang, key);
+  }
 }

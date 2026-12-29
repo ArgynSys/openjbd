@@ -6,12 +6,7 @@ import 'inside_about_sheet.dart';
 import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
-/// Authentic XiaoXiang BMS 3.1.1026 UI ported from decompiled XML/Java/assets:
-/// - Left navigation Drawer (menu.xml) with extracted PNG icons & menu_connected_bg.png
-/// - Original main_board_bg.png blue-teal background
-/// - Ported GaugeView (outer 270° arc, 60 radial ticks, needle, italicized SOC%, bottom capacity arc)
-/// - 3 staggered colored circles (#41A8FD Temp, #FFA500 Rem. Ah, #7CCD7C Current)
-/// - 2 translucent 4-column summary rows (baseinfo_1 & baseinfo_2)
+/// Classic blue OpenJBD interface with a dashboard, navigation drawer, and gauge.
 class XiaoXiangClassicShell extends StatefulWidget {
   final BmsController ctrl;
   const XiaoXiangClassicShell({super.key, required this.ctrl});
@@ -38,16 +33,6 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
       onPressed: () => showInsideOutModal(context, c),
       icon: Icon(Icons.layers_outlined, size: 16, color: light ? Colors.white : _blue),
       label: Text('UI', style: TextStyle(color: light ? Colors.white : _blue, fontWeight: FontWeight.w700, fontSize: 12)),
-    );
-  }
-
-  Widget _assetIcon(String name, double size, IconData fallback, {Color? color}) {
-    return Image.asset(
-      'assets/xiaoxiang/$name',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => Icon(fallback, size: size, color: color ?? _textDark),
     );
   }
 
@@ -105,19 +90,18 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
             width: double.infinity,
             height: 190,
             decoration: const BoxDecoration(
-              color: Color(0xFF1E75AD),
-              image: DecorationImage(
-                image: AssetImage('assets/xiaoxiang/menu_connected_bg.png'),
-                fit: BoxFit.cover,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0D4A8C), Color(0xFF0D7A8F)],
               ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _assetIcon(
-                  c.ble.isConnected ? 'con_state_linked.png' : 'con_state_unlinked.png',
-                  74,
+                Icon(
                   c.ble.isConnected ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
+                  size: 74,
                   color: Colors.white,
                 ),
                 const SizedBox(height: 10),
@@ -136,11 +120,11 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                _drawerRow('dashboard.png', Icons.speed, t('tab_monitor'), 0),
-                _drawerRow('battery_state_ico.png', Icons.battery_std, t('cells'), 1),
-                _drawerRow('param_list_ico.png', Icons.list_alt, t('tab_settings'), 2),
-                _drawerRow('param_setting_ico.png', Icons.bluetooth, t('scan'), 3),
-                _drawerRow('aboutus.png', Icons.info_outline, t('ui_and_about'), 4),
+                _drawerRow(Icons.speed, t('tab_monitor'), 0),
+                _drawerRow(Icons.battery_std, t('cells'), 1),
+                _drawerRow(Icons.list_alt, t('tab_settings'), 2),
+                _drawerRow(Icons.bluetooth, t('scan'), 3),
+                _drawerRow(Icons.info_outline, t('ui_and_about'), 4),
               ],
             ),
           ),
@@ -149,11 +133,11 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
     );
   }
 
-  Widget _drawerRow(String img, IconData fallback, String label, int page) {
+  Widget _drawerRow(IconData icon, String label, int page) {
     return Column(
       children: [
         ListTile(
-          leading: _assetIcon(img, 22, fallback),
+          leading: Icon(icon, size: 22, color: _textDark),
           title: Text(label, style: const TextStyle(color: Color(0xFF6B6B6B), fontSize: 15)),
           selected: _pageIdx == page,
           onTap: () {
@@ -187,7 +171,6 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
     );
   }
 
-  // 1. Authentic frag_dashboard.xml
   Widget _buildDashboard(BmsController c) {
     final b = c.basic;
     final minV = c.cells.isEmpty ? 0.0 : c.cells.reduce((a, v) => a < v ? a : v);
@@ -199,9 +182,10 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
 
     return Container(
       decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/xiaoxiang/main_board_bg.png'),
-          fit: BoxFit.cover,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF0D4A8C), Color(0xFF0D7A8F)],
         ),
       ),
       child: Column(
@@ -212,7 +196,7 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
               children: [
                 IconButton(
                   onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                  icon: _assetIcon('menu_btn_ico.png', 24, Icons.menu, color: Colors.white),
+                  icon: const Icon(Icons.menu, color: Colors.white),
                 ),
                 Expanded(
                   child: Center(
@@ -384,15 +368,15 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
               children: [
                 IconButton(
                   onPressed: () => setState(() => _pageIdx = 2),
-                  icon: _assetIcon('healthcheck.png', 28, Icons.settings, color: Colors.white),
+                  icon: const Icon(Icons.settings, size: 28, color: Colors.white),
                 ),
                 IconButton(
                   onPressed: () => setState(() => _pageIdx = 1),
-                  icon: _assetIcon('up.png', 28, Icons.keyboard_arrow_up, color: Colors.white),
+                  icon: const Icon(Icons.keyboard_arrow_up, size: 28, color: Colors.white),
                 ),
                 IconButton(
                   onPressed: () => setState(() => _pageIdx = 4),
-                  icon: _assetIcon('timeline1.png', 28, Icons.info_outline, color: Colors.white),
+                  icon: const Icon(Icons.info_outline, size: 28, color: Colors.white),
                 ),
               ],
             ),
@@ -603,9 +587,11 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
                 color: Colors.white,
                 child: ListTile(
                   title: Text(t('sec_$sec'), style: const TextStyle(color: _textDark)),
-                  trailing: _assetIcon('list_icon_enter_normal.png', 16, Icons.chevron_right, color: Colors.grey),
+                  trailing: const Icon(Icons.chevron_right, size: 16, color: Colors.grey),
                   onTap: () {
-                    if (c.rawEeprom.isEmpty && c.ble.isConnected && !c.busy) c.onReadEeprom();
+                    if (c.rawEeprom.isEmpty && c.ble.isConnected && !c.busy) {
+                      c.onReadEeprom();
+                    }
                     setState(() => _openParamSection = sec);
                   },
                 ),

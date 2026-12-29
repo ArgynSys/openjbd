@@ -5,12 +5,7 @@ import 'inside_about_sheet.dart';
 import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
-/// Authentic JK BMS UI ported from user screenshots:
-/// - #0E1A1A top bar: Bluetooth icon left, device/SW center, [UI] + burger menu right
-/// - Dual-ring circular SOC gauge with green-cyan gradient sweep and '0' / '100' labels
-/// - Two 4-column dark cards (#222222) with 3-line metrics (value, short title, subtitle)
-/// - Settings: master Balancer ON toggle + 2-part rows (left label + right pill card with OK)
-/// - 4-tab bottom bar (#1A1A1A, #2EE64B active): Status | Home | Settings | UI / About
+/// Graphite-themed OpenJBD interface for monitoring and configuration.
 class JkBmsShell extends StatefulWidget {
   final BmsController ctrl;
   const JkBmsShell({super.key, required this.ctrl});

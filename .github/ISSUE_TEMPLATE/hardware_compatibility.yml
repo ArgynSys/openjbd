@@ -1,0 +1,73 @@
+name: Hardware compatibility report
+description: Report whether a specific JBD / XiaoXiang BMS works with OpenJBD.
+title: "[Compatibility]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report only what you actually tested. A successful connection does not confirm EEPROM writes or control operations. Do not include serial numbers, Bluetooth addresses, private backups, or full HEX/BLE logs.
+  - type: input
+    id: bms_model
+    attributes:
+      label: BMS model and brand
+      description: Exact model or rebrand if known.
+    validations:
+      required: true
+  - type: input
+    id: hardware_firmware
+    attributes:
+      label: Hardware revision and firmware version
+      description: Enter "unknown" if not available; do not provide serial numbers.
+    validations:
+      required: true
+  - type: input
+    id: operating_system
+    attributes:
+      label: Host device and operating system
+      placeholder: Android 14 / Pixel 7, Ubuntu 24.04, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: OpenJBD version
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection type
+      options:
+        - Bluetooth LE
+        - Other
+        - Not connected
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: test_steps
+    attributes:
+      label: Steps and conditions tested
+      description: Include the minimum scan/connect steps and distinguish read-only telemetry from any other operation. Do not perform unsafe tests for this report.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: false
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual behavior and result
+      description: State what worked or failed. Do not describe an untested operation as supported.
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Optional screenshot or sanitized notes
+      description: Remove personal identifiers and sensitive battery/configuration details. Do not attach full communication logs by default.
+    validations:
+      required: false

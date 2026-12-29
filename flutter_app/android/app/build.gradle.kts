@@ -4,6 +4,43 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseSigningValues = mapOf(
+    "ANDROID_KEYSTORE_PATH" to System.getenv("ANDROID_KEYSTORE_PATH"),
+    "ANDROID_KEYSTORE_PASSWORD" to System.getenv("ANDROID_KEYSTORE_PASSWORD"),
+    "ANDROID_KEY_ALIAS" to System.getenv("ANDROID_KEY_ALIAS"),
+    "ANDROID_KEY_PASSWORD" to System.getenv("ANDROID_KEY_PASSWORD"),
+)
+
+val validateReleaseSigning = tasks.register("validateReleaseSigning") {
+    outputs.upToDateWhen { false }
+
+    doLast {
+        val missing = releaseSigningValues
+            .filterValues { it.isNullOrBlank() }
+            .keys
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Release signing is not configured. Missing required environment variables: " +
+                    missing.joinToString(),
+            )
+        }
+
+        val keystorePath = requireNotNull(releaseSigningValues["ANDROID_KEYSTORE_PATH"])
+        val keystore = project.file(keystorePath)
+        if (!keystore.isFile || !keystore.canRead()) {
+            throw GradleException(
+                "Release signing keystore must be an existing, readable file.",
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "preReleaseBuild" || name == "validateSigningRelease") {
+        dependsOn(validateReleaseSigning)
+    }
+}
+
 android {
     namespace = "org.openjbd.openjbd_app"
     compileSdk = flutter.compileSdkVersion
@@ -30,25 +67,17 @@ android {
     }
 
     signingConfigs {
-        val ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
-        if (!ksPath.isNullOrBlank()) {
-            create("release") {
-                storeFile = file(ksPath)
-                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-            }
+        create("release") {
+            storeFile = releaseSigningValues["ANDROID_KEYSTORE_PATH"]?.let { file(it) }
+            storePassword = releaseSigningValues["ANDROID_KEYSTORE_PASSWORD"]
+            keyAlias = releaseSigningValues["ANDROID_KEY_ALIAS"]
+            keyPassword = releaseSigningValues["ANDROID_KEY_PASSWORD"]
         }
     }
 
     buildTypes {
         release {
-            val hasReleaseKey = !System.getenv("ANDROID_KEYSTORE_PATH").isNullOrBlank()
-            signingConfig = if (hasReleaseKey) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

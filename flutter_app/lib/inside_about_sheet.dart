@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_state.dart';
-import 'extracted_icons.dart';
 import 'jbd_i18n.dart';
 import 'jbd_protocol.dart';
 
@@ -30,7 +29,7 @@ void showInsideOutModal(BuildContext context, BmsController ctrl) {
               ),
               child: Row(
                 children: [
-                  const Icon(ExtractedIcons.skin, color: Color(0xFFD4B800), size: 18),
+                  const Icon(Icons.palette_outlined, color: Color(0xFFD4B800), size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -87,10 +86,30 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
     const repoUrl = 'https://github.com/ArgynSys/openjbd';
 
     final skins = <(AppStyle, String, Color, Color)>[
-      (AppStyle.overkill, 'Overkill Solar', const Color(0xFF000000), const Color(0xFFD4B800)),
-      (AppStyle.jkBms, 'JK BMS', const Color(0xFF0E1A1A), const Color(0xFF2EE64B)),
-      (AppStyle.xiaoxiangClassic, 'XiaoXiang 3.1', const Color(0xFF1E75AD), const Color(0xFF00FFFF)),
-      (AppStyle.xiaoxiang, 'XiaoXiang', const Color(0xFF00BCE4), Colors.white),
+      (
+        AppStyle.overkill,
+        t('theme_overkill'),
+        const Color(0xFF000000),
+        const Color(0xFFD4B800),
+      ),
+      (
+        AppStyle.jkBms,
+        t('theme_graphite'),
+        const Color(0xFF0E1A1A),
+        const Color(0xFF2EE64B),
+      ),
+      (
+        AppStyle.xiaoxiangClassic,
+        t('theme_classic_blue'),
+        const Color(0xFF1E75AD),
+        const Color(0xFF00FFFF),
+      ),
+      (
+        AppStyle.xiaoxiang,
+        t('theme_xiaoxiang'),
+        const Color(0xFF00BCE4),
+        Colors.white,
+      ),
     ];
 
     return Theme(
@@ -194,7 +213,7 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
               children: [
                 Row(
                   children: [
-                    const Icon(ExtractedIcons.info, color: Color(0xFFD4B800), size: 18),
+                    const Icon(Icons.info_outline, color: Color(0xFFD4B800), size: 18),
                     const SizedBox(width: 8),
                     Text(t('about_title'), style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
                   ],
@@ -204,7 +223,7 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(ExtractedIcons.github, color: Colors.white70, size: 16),
+                    const Icon(Icons.code, color: Colors.white70, size: 16),
                     const SizedBox(width: 6),
                     const Expanded(
                       child: SelectableText(repoUrl, style: TextStyle(color: Color(0xFF60A5FA), fontSize: 12)),
@@ -250,12 +269,12 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
                   children: [
                     OutlinedButton.icon(
                       onPressed: c.onExportConfig,
-                      icon: const Icon(ExtractedIcons.save, size: 16),
+                      icon: const Icon(Icons.save_outlined, size: 16),
                       label: Text(t('export_backup')),
                     ),
                     OutlinedButton.icon(
                       onPressed: c.onImportConfig,
-                      icon: const Icon(ExtractedIcons.folderopen, size: 16),
+                      icon: const Icon(Icons.folder_open_outlined, size: 16),
                       label: Text(t('import_backup')),
                     ),
                     for (final action in ['clear_protection', 'open_balance', 'reset_capacity', 'reboot', 'sleep'])
