@@ -1,0 +1,72 @@
+# Reference Applications Inventory & Direct Comparison
+
+**Date:** 2026-12-29  
+**Policy:** Read-only inspection. Reference apps were never uninstalled, modified, or cleared. No EEPROM writes or BMS threshold changes were performed.
+
+## Discovery Summary
+
+| Track | Reference App | Package Name | Version | Device | Android | Status |
+|---|---|---|---|---|---|---|
+| 1 | Overkill Solar | `com.marchingband.overkillsolar` | `2.0.0` (`versionCode=22`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **INSPECTED & COMPARED** |
+| 2 | JK BMS | — | — | Not installed on connected phones | — | **NOT INSTALLED / NOT TESTED** |
+| 3 | XiaoXiang Classic | `com.jiabaida.bms` | `3.1.1026` (`versionCode=27`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **PARTIALLY INSPECTED** (splash + scan screen) |
+| 4 | XiaoXiang Modern | `com.jiabaida.little_elephant` | `3.2.063` (`versionCode=163`) | Xiaomi Redmi S2 (`720×1440`, `280 dpi`) | Android 13 (API 33) | **PARTIALLY INSPECTED** (DeviceList screen) |
+
+---
+
+## Track 1: Overkill Solar (Original vs OpenJBD)
+
+- **Reference screenshots:** `audit/references/overkill/` (`orig_launch.png`, `orig_home.png`, `orig_devices.png`, `orig_settings.png`, `orig_toolbox.png`).
+- **Comparison images:** `audit/references/comparisons/` (`overkill_home_overlay.png`, `overkill_home_diff.png`, `overkill_toolbox_overlay.png`, `overkill_toolbox_diff.png`).
+- **Objective pixel diff (same device, same `1080×2400` resolution, disconnected state):**
+  - `HOME`: **`mean_diff = 5.09%`**
+  - `TOOLBOX`: **`mean_diff = 13.65%`**
+
+### Discrepancies (Overkill Solar)
+- **Intentional improvements in OpenJBD:**
+  - Disconnected `HOME` screen shows a clean dark bordered `"no connected BMS"` pill instead of overlapping raw text on `"max Charge Power"`.
+  - Eliminated original Overkill bugs: `"Cells Δ: -Infinity, min[0]: Infinity, max[0]: -Infinity"` and `"Manufact. date: Fri Dec 31 1999"`.
+  - Replaced unintuitive top-right pencil icon with a clear `Overkill Solar ▾` skin switcher button.
+  - Replaced `CAL` tab with working `RAW` (`0x0A` maintenance commands + live HEX console) and `HELP` tab with `UI / ABOUT` hub.
+- **Genuine visual gaps vs original Overkill Solar:**
+  - `HOME` places `Charge`/`Discharge` pill switches directly under the arrow chevrons (original places them lower in a row flanking `Power: 0.0 W`).
+  - `HOME` omits the `Event counts` section and `max Charge Power` / `max Discharge Power` session rows.
+  - `TOOLBOX` lacks the 4-quadrant Ohm's Law formula wheel graphic and the `RESISTOR VALUES` sub-tab.
+  - `SETTINGS` hides fields until EEPROM is read (original displays disabled `NA` input boxes immediately).
+  - Under Russian system locale, some Overkill labels remain hard-coded in English (`Last Updated`, `Alarms`, `Cells`, `Session Values`, `BMS Info`).
+
+---
+
+## Track 2: JK BMS
+
+- **Status:** **NOT INSTALLED** on currently connected devices (`Pixel 7` and `Redmi S2`).
+- **Directory:** `audit/references/jk_bms/` (ready for reference captures once a device with the original JK BMS app is connected).
+- Direct overlay comparison is **NOT TESTED**.
+
+---
+
+## Track 3: XiaoXiang Classic (`com.jiabaida.bms` v3.1.1026)
+
+- **Reference screenshots:** `audit/references/xiaoxiang_classic/` (`orig_main.png` splash, `orig_drawer.png` BLE scan screen `"BMS_ка"`).
+- **Observations:**
+  - Original BLE scan screen (`BMS_ка`) uses a dark teal header, inline spinner, Refresh button, and a Bluetooth restart fallback button.
+  - Connected dashboard & drawer screens inside the live app require connecting to the BMS inside the reference app; not triggered during this read-only pass (OpenJBD's `XiaoXiang 3.1` skin was previously ported directly from `xiaoxiangBMS 3.1.1026` layouts, `GaugeView`, and extracted `drawable-xhdpi` assets).
+- **Direct overlay comparison:** **NOT TESTED** (pending live connected capture from the original app).
+
+---
+
+## Track 4: XiaoXiang Modern (`com.jiabaida.little_elephant` v3.2.063)
+
+- **Reference screenshots:** `audit/references/xiaoxiang_modern/orig_main.png` (`DeviceList` showing `Battery` / `Screen` tabs, search/QR icons, and `Adil's u5 battery` with `RSSI: -90`).
+- **Observations:**
+  - Top bar color (`#00BCE4` cyan), white card background, and light typography closely match OpenJBD's `XiaoXiang` skin.
+  - Original `DeviceList` includes `Battery` / `Screen` segmented tabs, search icon, QR scanner icon, and `"using wifi"` floating pill — OpenJBD focuses on direct BLE scanning without cloud/WiFi/account clutter.
+- **Direct overlay comparison:** **NOT TESTED** (pending live connected dashboard capture from the original app).
+
+---
+
+## Prioritized Follow-Up Plan (Optional Polish)
+
+1. **P1 (Quick win):** Complete Russian localization for remaining hard-coded English labels in `Overkill Solar` (`overkill_ui.dart`).
+2. **P2 (Visual parity — Overkill):** Add a clean vector **Ohm's Law formula wheel** above the calculator in `TOOLBOX`, and optionally add `Event counts` / `max Power` session rows on `HOME` if desired.
+3. **P3 (Reference completion):** Capture connected dashboard screenshots of `XiaoXiang Classic`, `XiaoXiang Modern`, and install/connect a device with original `JK BMS` to complete Tracks 2–4 overlay comparisons.
