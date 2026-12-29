@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Overkill Solar | `com.marchingband.overkillsolar` | `2.0.0` (`versionCode=22`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **INSPECTED & COMPARED** |
 | 2 | JK BMS | — | — | Not installed on connected phones | — | **NOT INSTALLED / NOT TESTED** |
-| 3 | XiaoXiang Classic | `com.jiabaida.bms` | `3.1.1026` (`versionCode=27`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **PARTIALLY INSPECTED** (splash + scan screen) |
+| 3 | XiaoXiang Classic | `com.jiabaida.bms` | `3.1.1026` (`versionCode=27`) | Google Pixel 7 (`1080×2400`, `420 dpi`) | Android 17 (API 37) | **INSPECTED & COMPARED** (live connected 16S dashboard) |
 | 4 | XiaoXiang Modern | `com.jiabaida.little_elephant` | `3.2.063` (`versionCode=163`) | Xiaomi Redmi S2 (`720×1440`, `280 dpi`) | Android 13 (API 33) | **INSPECTED & COMPARED** (`MainV2Activity` + `DeviceList`) |
 
 ---
@@ -47,11 +47,14 @@
 
 ## Track 3: XiaoXiang Classic (`com.jiabaida.bms` v3.1.1026)
 
-- **Reference screenshots:** `audit/references/xiaoxiang_classic/` (`orig_main.png` splash, `orig_drawer.png` BLE scan screen `"BMS_ка"`).
-- **Observations:**
-  - Original BLE scan screen (`BMS_ка`) uses a dark teal header, inline spinner, Refresh button, and a Bluetooth restart fallback button.
-  - Connected dashboard & drawer screens inside the live app require connecting to the BMS inside the reference app; not triggered during this read-only pass (OpenJBD's `XiaoXiang 3.1` skin was previously ported directly from `xiaoxiangBMS 3.1.1026` layouts, `GaugeView`, and extracted `drawable-xhdpi` assets).
-- **Direct overlay comparison:** **NOT TESTED** (pending live connected capture from the original app).
+- **Reference screenshots:** `audit/references/xiaoxiang_classic/` (`orig_main.png` splash, `orig_drawer.png` BLE scan screen `"BMS_ка"`, `orig_connected.png` live 16S dashboard).
+- **Comparison images:** `audit/references/comparisons/xiaoxiang_classic_overlay.png`, `xiaoxiang_classic_diff.png`.
+- **Objective pixel diff (same Pixel 7 `1080×2400`, live 16S BMS connected):** **`mean_diff = 25.64%`** (visual skeleton — `main_board_bg.png`, `GaugeView`, 3 staggered circles, 2×4 table, MOSFET switches, bottom 3-icon toolbar — aligns almost pixel-for-pixel; diff comes mainly from mapped metrics and cell bar style).
+- **Genuine discrepancies vs original `com.jiabaida.bms` v3.1.1026:**
+  - **Gauge center / needle:** Original shows **Current (`0.0 A`)** in the center with the needle at 0 (bottom-left) and `0% / 100% / 100%` labels inside the thick green bottom capacity arc; OpenJBD shows **SOC (`100%`)** + pack voltage (`66.97 V`) with the needle tracking SOC%.
+  - **3 colored circles:** Original displays **Temperature (`°C`)**, **Time remaining (`22:13`)**, and **Pack Voltage (`67.0 V`)**; OpenJBD displays **Temperature (`°C`)**, **Remaining Ah (`40.0 Ah`)**, and **Current (`0.0 A`)**.
+  - **Cell list styling:** Original renders framed bright-green battery bars with a white round cap dot on the right; OpenJBD renders translucent dark rows (`#1`–`#16`).
+  - **4-column summary rows:** Original includes thin vertical `1px` dividers between columns.
 
 ---
 
