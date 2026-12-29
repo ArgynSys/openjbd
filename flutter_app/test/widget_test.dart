@@ -156,16 +156,16 @@ void main() {
   });
 
   testWidgets('Import JSON shows inline error message for invalid JSON', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(const OpenJbdApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining('Solar Night').first);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Import JSON'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
     await tester.tap(find.text('Import JSON'));
     await tester.pumpAndSettle();
 
