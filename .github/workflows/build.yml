@@ -1,4 +1,4 @@
-name: Build OpenJBD (Flutter: Linux, Windows, Android + CLI)
+name: "Build OpenJBD (Flutter: Linux, Windows, Android + CLI)"
 
 on:
   push:
