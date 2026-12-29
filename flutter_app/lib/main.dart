@@ -529,7 +529,7 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
               setState(() => _statusMsg = 'Config JSON copied to clipboard');
               Navigator.pop(dctx);
             },
-            child: const Text('Copy'),
+            child: Text(JbdI18n.tr(_lang, 'copy')),
           ),
           if (!Platform.isAndroid && !Platform.isIOS)
             FilledButton(
@@ -545,7 +545,7 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
               },
               child: const Text('Save ~/openjbd_backup.json'),
             ),
-          TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('Close')),
+          TextButton(onPressed: () => Navigator.pop(dctx), child: Text(JbdI18n.tr(_lang, 'close'))),
         ],
       ),
     );
@@ -587,7 +587,7 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(dctx), child: Text(JbdI18n.tr(_lang, 'cancel'))),
             FilledButton(
               onPressed: () {
                 try {
@@ -628,7 +628,7 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
                   setDialogState(() => errorMsg = msg);
                 }
               },
-              child: const Text('Apply'),
+              child: Text(JbdI18n.tr(_lang, 'apply')),
             ),
           ],
         ),

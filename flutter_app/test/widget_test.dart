@@ -95,11 +95,59 @@ void main() {
   });
 
   test('navigation and copy labels are localized in all supported languages', () {
-    const keys = ['copy', 'tab_control', 'tab_parameter', 'tab_ble', 'tab_ui_about'];
+    const keys = [
+      'copy',
+      'close',
+      'cancel',
+      'apply',
+      'tab_home',
+      'tab_settings_short',
+      'tab_about',
+      'tab_control',
+      'tab_parameter',
+      'tab_ble',
+      'tab_ui_about',
+    ];
     const expected = {
-      'en': ['Copy', 'Control', 'Parameter', 'BLE', 'UI / About'],
-      'ru': ['Копировать', 'Управление', 'Параметры', 'BLE', 'Вид / О нас'],
-      'zh': ['复制', '控制', '参数', '蓝牙', '界面/关于'],
+      'en': [
+        'Copy',
+        'Close',
+        'Cancel',
+        'Apply',
+        'Home',
+        'Settings',
+        'About',
+        'Control',
+        'Parameter',
+        'BLE',
+        'UI / About',
+      ],
+      'ru': [
+        'Копировать',
+        'Закрыть',
+        'Отмена',
+        'Применить',
+        'Главная',
+        'Настройки',
+        'О нас',
+        'Управление',
+        'Параметры',
+        'BLE',
+        'Вид / О нас',
+      ],
+      'zh': [
+        '复制',
+        '关闭',
+        '取消',
+        '应用',
+        '主页',
+        '设置',
+        '关于',
+        '控制',
+        '参数',
+        '蓝牙',
+        '界面/关于',
+      ],
     };
 
     for (final entry in expected.entries) {
