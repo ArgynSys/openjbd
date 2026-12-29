@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:typed_data';
 import 'package:universal_ble/universal_ble.dart';
 import 'jbd_protocol.dart';
@@ -8,6 +9,7 @@ class JbdBleClient {
   String? _serviceUuid;
   String? _writeUuid;
   StreamSubscription<Uint8List>? _notifySub;
+  StreamSubscription<bool>? _connSub;
 
   final List<int> _buf = [];
   int? _expectedLen;
@@ -16,14 +18,51 @@ class JbdBleClient {
 
   final List<({String dir, String hex})> txRxLog = [];
 
+  /// Called when the connected BMS disconnects unexpectedly.
+  void Function()? onDisconnected;
+
   bool get isConnected => _deviceId != null && _writeUuid != null;
   String? get deviceId => _deviceId;
 
-  Future<void> ensurePermissions() async {
+  /// Verifies runtime BLE permissions and checks Bluetooth adapter state.
+  /// Returns `null` when ready to scan, or a user-facing error message.
+  Future<String?> ensureReadyForScan() async {
     try {
       final has = await UniversalBle.hasPermissions();
-      if (!has) await UniversalBle.requestPermissions();
-    } catch (_) {}
+      if (!has) {
+        await UniversalBle.requestPermissions();
+      }
+    } catch (e) {
+      return 'Bluetooth permission required. Please grant Nearby devices / Location permission in system settings.';
+    }
+
+    try {
+      var state = await UniversalBle.getBluetoothAvailabilityState();
+      if (state == AvailabilityState.poweredOff && Platform.isAndroid) {
+        try {
+          await UniversalBle.enableBluetooth();
+          await Future.delayed(const Duration(milliseconds: 600));
+          state = await UniversalBle.getBluetoothAvailabilityState();
+        } catch (_) {}
+      }
+      if (state == AvailabilityState.poweredOff) {
+        return 'Bluetooth is turned off. Turn it on and try scanning again.';
+      }
+      if (state == AvailabilityState.unauthorized) {
+        return 'Bluetooth permission denied. Allow access in app settings.';
+      }
+      if (state == AvailabilityState.unsupported) {
+        return 'Bluetooth Low Energy is not supported on this device.';
+      }
+    } catch (_) {
+      // Desktop backends may transiently report unknown; proceed to startScan().
+    }
+
+    return null;
+  }
+
+  Future<bool> ensurePermissions() async {
+    return (await ensureReadyForScan()) == null;
   }
 
   Future<void> connect(String deviceId) async {
@@ -59,8 +98,10 @@ class JbdBleClient {
     }
 
     if (svcUuid == null || rUuid == null || wUuid == null) {
-      await UniversalBle.disconnect(deviceId);
-      throw StateError('JBD GATT service not found');
+      try {
+        await UniversalBle.disconnect(deviceId);
+      } catch (_) {}
+      throw StateError('JBD GATT service not found on this device');
     }
 
     _deviceId = deviceId;
@@ -69,7 +110,30 @@ class JbdBleClient {
 
     await UniversalBle.subscribeNotifications(deviceId, svcUuid, rUuid);
     _notifySub = UniversalBle.characteristicValueStream(deviceId, rUuid).listen(_onNotify);
+    _connSub = UniversalBle.connectionStream(deviceId).listen((connected) {
+      if (!connected && _deviceId == deviceId) {
+        _clearConnectionState();
+        onDisconnected?.call();
+      }
+    });
     await Future.delayed(const Duration(milliseconds: 250));
+  }
+
+  void _clearConnectionState() {
+    _notifySub?.cancel();
+    _notifySub = null;
+    _connSub?.cancel();
+    _connSub = null;
+    _deviceId = null;
+    _serviceUuid = null;
+    _writeUuid = null;
+    _buf.clear();
+    _expectedLen = null;
+    final p = _pending;
+    _pending = null;
+    if (p != null && !p.isCompleted) {
+      p.completeError(StateError('Disconnected'));
+    }
   }
 
   void _onNotify(Uint8List data) {
@@ -103,7 +167,12 @@ class JbdBleClient {
       final p = Completer<Uint8List>();
       _pending = p;
       _log('TX', frame);
-      await UniversalBle.write(dev, svc, w, frame, withoutResponse: true);
+      try {
+        await UniversalBle.write(dev, svc, w, frame, withoutResponse: true);
+      } catch (_) {
+        // Some JBD clones / Android stacks require write-with-response.
+        await UniversalBle.write(dev, svc, w, frame, withoutResponse: false);
+      }
       final rx = await p.future.timeout(const Duration(seconds: 3));
       _log('RX', rx);
       completer.complete(rx);
@@ -194,12 +263,8 @@ class JbdBleClient {
   }
 
   Future<void> disconnect() async {
-    await _notifySub?.cancel();
-    _notifySub = null;
     final dev = _deviceId;
-    _deviceId = null;
-    _serviceUuid = null;
-    _writeUuid = null;
+    _clearConnectionState();
     if (dev != null) {
       try {
         await UniversalBle.disconnect(dev);

@@ -17,6 +17,7 @@ import 'xiaoxiang_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(const OpenJbdApp());
 }
 
@@ -29,6 +30,7 @@ class OpenJbdApp extends StatefulWidget {
 
 class _OpenJbdAppState extends State<OpenJbdApp> {
   final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
+  final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey<ScaffoldMessengerState>();
   final JbdBleClient _ble = JbdBleClient();
   AppStyle _style = AppStyle.overkill;
   String _lang = _detectInitialLang();
@@ -40,6 +42,7 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
   String _statusMsg = '';
 
   StreamSubscription<BleDevice>? _scanSub;
+  Timer? _scanTimeoutTimer;
   Timer? _pollTimer;
 
   BasicInfo? _basic;
@@ -63,11 +66,74 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
     return 'ru';
   }
 
+  static SystemUiOverlayStyle _overlayStyleFor(AppStyle style) {
+    return switch (style) {
+      AppStyle.overkill => const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Color(0xFF000000),
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+      AppStyle.jkBms => const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Color(0xFF1A1A1A),
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+      AppStyle.xiaoxiangClassic => const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Color(0xFF0D4A8C),
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+      AppStyle.xiaoxiang => const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Color(0xFFFFFFFF),
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+    };
+  }
+
+  void _showNotice(String msg, {bool isError = false}) {
+    final messenger = _messengerKey.currentState;
+    if (messenger == null) return;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: isError ? const Color(0xFFB3261E) : const Color(0xFF263238),
+        behavior: SnackBarBehavior.floating,
+        duration: Duration(seconds: isError ? 4 : 2),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     _statusMsg = JbdI18n.tr(_lang, 'tap_scan');
+    _ble.onDisconnected = _handleUnexpectedDisconnect;
+    SystemChrome.setSystemUIOverlayStyle(_overlayStyleFor(_style));
     _loadPrefs();
+  }
+
+  void _handleUnexpectedDisconnect() {
+    _pollTimer?.cancel();
+    if (!mounted) return;
+    final msg = JbdI18n.tr(_lang, 'disconnected');
+    setState(() {
+      _basic = null;
+      _cells = [];
+      _hw = null;
+      _busy = false;
+      _statusMsg = msg;
+    });
+    _showNotice(msg, isError: true);
   }
 
   Future<void> _loadPrefs() async {
@@ -88,11 +154,13 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
           _statusMsg = JbdI18n.tr(_lang, 'tap_scan');
         }
       });
+      SystemChrome.setSystemUIOverlayStyle(_overlayStyleFor(_style));
     } catch (_) {}
   }
 
   Future<void> _setStyle(AppStyle s) async {
     setState(() => _style = s);
+    SystemChrome.setSystemUIOverlayStyle(_overlayStyleFor(s));
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('ui_style', s.name);
@@ -115,7 +183,9 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
   @override
   void dispose() {
     _pollTimer?.cancel();
+    _scanTimeoutTimer?.cancel();
     _scanSub?.cancel();
+    _ble.onDisconnected = null;
     _ble.disconnect();
     _rawHexCtrl.dispose();
     for (final c in _regControllers.values) {
@@ -124,47 +194,121 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
     super.dispose();
   }
 
+  static bool _isJbdDevice(BleDevice dev) {
+    final matchesService = dev.services.any((u) {
+      final low = u.toLowerCase();
+      return low.contains('ff00') || low.contains('ffe0');
+    });
+    if (matchesService) return true;
+    final n = (dev.name ?? '').toLowerCase();
+    return n.contains('jbd') || n.contains('xiaoxiang') || n.contains('sp') || n.contains('bms');
+  }
+
+  Future<void> _stopScan({String? statusText}) async {
+    _scanTimeoutTimer?.cancel();
+    _scanTimeoutTimer = null;
+    try {
+      await UniversalBle.stopScan();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _scanning = false;
+      _statusMsg = statusText ?? 'Found ${_devices.length} device(s)';
+    });
+  }
+
   Future<void> _toggleScan() async {
     if (_scanning) {
-      try {
-        await UniversalBle.stopScan();
-      } catch (_) {}
-      setState(() {
-        _scanning = false;
-        _statusMsg = 'Found ${_devices.length} device(s)';
-      });
+      await _stopScan();
       return;
     }
 
-    await _ble.ensurePermissions();
+    final readinessError = await _ble.ensureReadyForScan();
+    if (!mounted) return;
+    if (readinessError != null) {
+      setState(() {
+        _scanning = false;
+        _statusMsg = readinessError;
+      });
+      _showNotice(readinessError, isError: true);
+      return;
+    }
+
     setState(() {
       _devices.clear();
       _scanning = true;
       _statusMsg = 'Scanning BLE...';
     });
-    _scanSub?.cancel();
-    _scanSub = UniversalBle.scanStream.listen((dev) {
-      if (_devices.any((d) => d.deviceId == dev.deviceId)) return;
-      final isJbd = dev.services.any((u) {
-        final low = u.toLowerCase();
-        return low.contains('ff00') || low.contains('ffe0');
-      });
-      if (isJbd || (dev.name?.isNotEmpty ?? false)) {
+
+    await _scanSub?.cancel();
+    _scanSub = UniversalBle.scanStream.listen(
+      (dev) {
+        if (!mounted) return;
+        final isJbd = _isJbdDevice(dev);
+        final hasName = dev.name?.trim().isNotEmpty ?? false;
+        if (!isJbd && !hasName) return;
+
+        final existingIdx = _devices.indexWhere((d) => d.deviceId == dev.deviceId);
+        if (existingIdx >= 0) {
+          final prev = _devices[existingIdx];
+          final betterName = (dev.name?.trim().isNotEmpty ?? false) ? dev.name : prev.name;
+          if (betterName != prev.name || dev.rssi != prev.rssi || dev.services.length > prev.services.length) {
+            setState(() {
+              _devices[existingIdx] = dev;
+              _sortDevices();
+            });
+          }
+          return;
+        }
+
         setState(() {
           _devices.add(dev);
+          _sortDevices();
           _selectedDeviceId ??= dev.deviceId;
+          _statusMsg = 'Scanning... found ${_devices.length}';
         });
-      }
-    });
+      },
+      onError: (Object e) {
+        if (!mounted) return;
+        final msg = 'Scan error: $e';
+        setState(() {
+          _scanning = false;
+          _statusMsg = msg;
+        });
+        _showNotice(msg, isError: true);
+      },
+    );
+
     try {
       await UniversalBle.startScan();
+      _scanTimeoutTimer?.cancel();
+      _scanTimeoutTimer = Timer(const Duration(seconds: 15), () {
+        if (_scanning) _stopScan();
+      });
     } catch (e) {
-      setState(() => _statusMsg = 'Scan error: $e');
+      if (!mounted) return;
+      final msg = 'Scan error: $e';
+      setState(() {
+        _scanning = false;
+        _statusMsg = msg;
+      });
+      _showNotice(msg, isError: true);
     }
+  }
+
+  void _sortDevices() {
+    _devices.sort((a, b) {
+      final aj = _isJbdDevice(a) ? 0 : 1;
+      final bj = _isJbdDevice(b) ? 0 : 1;
+      if (aj != bj) return aj - bj;
+      return (b.rssi ?? -999).compareTo(a.rssi ?? -999);
+    });
   }
 
   Future<void> _connectDevice(String deviceId) async {
     if (_scanning) {
+      _scanTimeoutTimer?.cancel();
+      _scanTimeoutTimer = null;
       try {
         await UniversalBle.stopScan();
       } catch (_) {}
@@ -182,9 +326,13 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       _pollTimer = Timer.periodic(const Duration(milliseconds: 1500), (_) {
         if (!_busy && _ble.isConnected) _refreshSnapshot();
       });
-      setState(() => _statusMsg = '${JbdI18n.tr(_lang, 'connected')}: $deviceId');
+      final msg = '${JbdI18n.tr(_lang, 'connected')}: $deviceId';
+      setState(() => _statusMsg = msg);
+      _showNotice(msg);
     } catch (e) {
-      setState(() => _statusMsg = 'Connect failed: $e');
+      final msg = 'Connect failed: $e';
+      setState(() => _statusMsg = msg);
+      _showNotice(msg, isError: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -228,7 +376,9 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       await _ble.setMosfet(isCharge, val);
       await _refreshSnapshot();
     } catch (e) {
-      setState(() => _statusMsg = 'MOSFET error: $e');
+      final msg = 'MOSFET error: $e';
+      setState(() => _statusMsg = msg);
+      _showNotice(msg, isError: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -283,9 +433,13 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
       await _ble.writeEeprom(Map.of(_dirtyRegs));
       if (!mounted) return;
       await _readEeprom();
-      setState(() => _statusMsg = JbdI18n.tr(_lang, 'saved_ok'));
+      final msg = JbdI18n.tr(_lang, 'saved_ok');
+      setState(() => _statusMsg = msg);
+      _showNotice(msg);
     } catch (e) {
-      setState(() => _statusMsg = 'EEPROM write error: $e');
+      final msg = 'EEPROM write error: $e';
+      setState(() => _statusMsg = msg);
+      _showNotice(msg, isError: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -505,14 +659,18 @@ class _OpenJbdAppState extends State<OpenJbdApp> {
 
     return MaterialApp(
       navigatorKey: _navKey,
+      scaffoldMessengerKey: _messengerKey,
       title: 'OpenJBD',
       debugShowCheckedModeBanner: false,
-      home: switch (_style) {
-        AppStyle.overkill => OverkillShell(ctrl: ctrl),
-        AppStyle.jkBms => JkBmsShell(ctrl: ctrl),
-        AppStyle.xiaoxiang => XiaoXiangShell(ctrl: ctrl),
-        AppStyle.xiaoxiangClassic => XiaoXiangClassicShell(ctrl: ctrl),
-      },
+      home: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _overlayStyleFor(_style),
+        child: switch (_style) {
+          AppStyle.overkill => OverkillShell(ctrl: ctrl),
+          AppStyle.jkBms => JkBmsShell(ctrl: ctrl),
+          AppStyle.xiaoxiang => XiaoXiangShell(ctrl: ctrl),
+          AppStyle.xiaoxiangClassic => XiaoXiangClassicShell(ctrl: ctrl),
+        },
+      ),
     );
   }
 }

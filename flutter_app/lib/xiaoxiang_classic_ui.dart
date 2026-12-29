@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'app_state.dart';
 import 'inside_about_sheet.dart';
 import 'jbd_i18n.dart';
@@ -53,25 +54,35 @@ class _XiaoXiangClassicShellState extends State<XiaoXiangClassicShell> {
   @override
   Widget build(BuildContext context) {
     final c = widget.ctrl;
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: _pageIdx == 0 ? const Color(0xFF0D4A8C) : _listBg,
-      drawer: _buildDrawer(c),
-      body: SafeArea(
-        child: IndexedStack(
-          index: _pageIdx,
-          children: [
-            _buildDashboard(c),
-            _buildCellsPage(c),
-            _buildParamsPage(c),
-            _buildDevicesPage(c),
-            Column(
-              children: [
-                _subHeader(c, t('ui_and_about')),
-                Expanded(child: InsideOutHubView(ctrl: c)),
-              ],
-            ),
-          ],
+    final isDashboard = _pageIdx == 0;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDashboard ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDashboard ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: isDashboard ? const Color(0xFF0D4A8C) : _listBg,
+        systemNavigationBarIconBrightness: isDashboard ? Brightness.light : Brightness.dark,
+      ),
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: isDashboard ? const Color(0xFF0D4A8C) : _listBg,
+        drawer: _buildDrawer(c),
+        body: SafeArea(
+          child: IndexedStack(
+            index: _pageIdx,
+            children: [
+              _buildDashboard(c),
+              _buildCellsPage(c),
+              _buildParamsPage(c),
+              _buildDevicesPage(c),
+              Column(
+                children: [
+                  _subHeader(c, t('ui_and_about')),
+                  Expanded(child: InsideOutHubView(ctrl: c)),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

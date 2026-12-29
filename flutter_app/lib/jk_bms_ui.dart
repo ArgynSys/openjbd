@@ -83,15 +83,17 @@ class _JkBmsShellState extends State<JkBmsShell> {
   @override
   Widget build(BuildContext context) {
     final c = widget.ctrl;
+    final topPad = MediaQuery.paddingOf(context).top;
     return Scaffold(
       backgroundColor: _bg,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             Container(
-              height: 46,
               color: _topBar,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              padding: EdgeInsets.only(top: topPad, left: 6, right: 6),
+              height: 46 + topPad,
               child: Row(
                 children: [
                   IconButton(
