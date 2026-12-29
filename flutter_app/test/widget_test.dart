@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openjbd_app/app_state.dart';
+import 'package:openjbd_app/jbd_i18n.dart';
 import 'package:openjbd_app/jbd_protocol.dart';
 import 'package:openjbd_app/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,39 @@ void main() {
     final tempReg = JbdProtocol.eepromRegisters.firstWhere((r) => r.key == 'chg_lt_c');
     final rawTemp = JbdProtocol.encodeRegister(tempReg, -5.0);
     expect(JbdProtocol.decodeRegister(tempReg, rawTemp), -5.0);
+  });
+
+  test('theme names are localized in all supported languages', () {
+    const keys = [
+      'theme_overkill',
+      'theme_graphite',
+      'theme_classic_blue',
+      'theme_xiaoxiang',
+    ];
+    const expected = {
+      'en': [
+        'Solar Night',
+        'Graphite',
+        'Classic Blue',
+        'Modern Light',
+      ],
+      'ru': [
+        'Солнечная ночь',
+        'Графит',
+        'Классический синий',
+        'Современный светлый',
+      ],
+      'zh': [
+        '太阳之夜',
+        '石墨',
+        '经典蓝',
+        '现代浅色',
+      ],
+    };
+
+    for (final entry in expected.entries) {
+      expect(keys.map((key) => JbdI18n.tr(entry.key, key)).toList(), entry.value);
+    }
   });
 
   testWidgets('OpenJbdApp renders, switches all 4 UIs, persists selection, and shows About', (WidgetTester tester) async {

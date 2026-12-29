@@ -86,10 +86,30 @@ class _InsideOutHubViewState extends State<InsideOutHubView> {
     const repoUrl = 'https://github.com/ArgynSys/openjbd';
 
     final skins = <(AppStyle, String, Color, Color)>[
-      (AppStyle.overkill, 'Solar Night', const Color(0xFF000000), const Color(0xFFD4B800)),
-      (AppStyle.jkBms, 'Graphite', const Color(0xFF0E1A1A), const Color(0xFF2EE64B)),
-      (AppStyle.xiaoxiangClassic, 'Classic Blue', const Color(0xFF1E75AD), const Color(0xFF00FFFF)),
-      (AppStyle.xiaoxiang, 'Modern Light', const Color(0xFF00BCE4), Colors.white),
+      (
+        AppStyle.overkill,
+        t('theme_overkill'),
+        const Color(0xFF000000),
+        const Color(0xFFD4B800),
+      ),
+      (
+        AppStyle.jkBms,
+        t('theme_graphite'),
+        const Color(0xFF0E1A1A),
+        const Color(0xFF2EE64B),
+      ),
+      (
+        AppStyle.xiaoxiangClassic,
+        t('theme_classic_blue'),
+        const Color(0xFF1E75AD),
+        const Color(0xFF00FFFF),
+      ),
+      (
+        AppStyle.xiaoxiang,
+        t('theme_xiaoxiang'),
+        const Color(0xFF00BCE4),
+        Colors.white,
+      ),
     ];
 
     return Theme(
