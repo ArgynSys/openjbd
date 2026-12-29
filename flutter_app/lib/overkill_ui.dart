@@ -97,8 +97,10 @@ class _OverkillShellState extends State<OverkillShell> {
   @override
   Widget build(BuildContext context) {
     final c = widget.ctrl;
-    return Scaffold(
-      backgroundColor: _bg,
+    return Theme(
+      data: ThemeData.dark(useMaterial3: true),
+      child: Scaffold(
+        backgroundColor: _bg,
       body: SafeArea(
         child: IndexedStack(
           index: _tabIdx,
@@ -135,6 +137,7 @@ class _OverkillShellState extends State<OverkillShell> {
             BottomNavigationBarItem(icon: Icon(ExtractedIcons.faLifeRing, size: 18), label: 'UI / ABOUT'),
           ],
         ),
+      ),
       ),
     );
   }
@@ -462,9 +465,20 @@ class _OverkillShellState extends State<OverkillShell> {
           ],
         ),
         if (!c.ble.isConnected)
-          const IgnorePointer(
+          IgnorePointer(
             child: Center(
-              child: Text('no connected BMS', style: TextStyle(fontSize: 22, color: Colors.white70)),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.84),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: _border),
+                ),
+                child: const Text(
+                  'no connected BMS',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white70),
+                ),
+              ),
             ),
           ),
       ],

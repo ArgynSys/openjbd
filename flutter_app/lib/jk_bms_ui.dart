@@ -84,8 +84,10 @@ class _JkBmsShellState extends State<JkBmsShell> {
   Widget build(BuildContext context) {
     final c = widget.ctrl;
     final topPad = MediaQuery.paddingOf(context).top;
-    return Scaffold(
-      backgroundColor: _bg,
+    return Theme(
+      data: ThemeData.dark(useMaterial3: true),
+      child: Scaffold(
+        backgroundColor: _bg,
       body: SafeArea(
         top: false,
         child: Column(
@@ -149,6 +151,7 @@ class _JkBmsShellState extends State<JkBmsShell> {
           BottomNavigationBarItem(icon: const Icon(Icons.settings_outlined), label: 'Settings'),
           BottomNavigationBarItem(icon: const Icon(Icons.info_outline), label: 'UI / About'),
         ],
+      ),
       ),
     );
   }
