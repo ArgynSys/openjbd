@@ -110,7 +110,7 @@ void main() {
   testWidgets('Modern Light bottom nav localizes labels in Russian and Chinese', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
       'ui_style': AppStyle.xiaoxiang.name,
-      'lang': 'ru',
+      'ui_lang': 'ru',
     });
     await tester.pumpWidget(const OpenJbdApp());
     await tester.pumpAndSettle();
@@ -122,7 +122,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({
       'ui_style': AppStyle.xiaoxiang.name,
-      'lang': 'zh',
+      'ui_lang': 'zh',
     });
     await tester.pumpWidget(const OpenJbdApp(key: ValueKey('zh')));
     await tester.pumpAndSettle();
@@ -136,7 +136,7 @@ void main() {
   testWidgets('Classic Blue drawer closes on pop instead of popping app route', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
       'ui_style': AppStyle.xiaoxiangClassic.name,
-      'lang': 'en',
+      'ui_lang': 'en',
     });
     await tester.pumpWidget(const OpenJbdApp());
     await tester.pumpAndSettle();
@@ -146,7 +146,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(scaffoldState.isDrawerOpen, isTrue);
 
-    final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
+    final popScope = tester.widget<PopScope<Object?>>(
+      find.byWidgetPredicate((w) => w is PopScope).first,
+    );
     expect(popScope.canPop, isFalse);
     popScope.onPopInvokedWithResult?.call(false, null);
     await tester.pumpAndSettle();
@@ -159,7 +161,11 @@ void main() {
 
     await tester.tap(find.textContaining('Solar Night').first);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Import JSON'));
+    await tester.scrollUntilVisible(
+      find.text('Import JSON'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Import JSON'));
     await tester.pumpAndSettle();
 
