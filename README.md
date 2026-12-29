@@ -8,6 +8,10 @@
 
 **OpenJBD** — открытая утилита (MIT) для JBD / XiaoXiang Smart BMS под **Android, Linux и Windows** на едином ядре Flutter, плюс терминальный клиент `openjbd-cli`. Без аккаунтов, облака, дилерских паролей и телеметрии.
 
+| Overkill Solar | JK BMS | XiaoXiang 3.1 | XiaoXiang | Interface & About |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="screenshots/overkill.png" width="170" /> | <img src="screenshots/jk_bms.png" width="170" /> | <img src="screenshots/xiaoxiang_classic.png" width="170" /> | <img src="screenshots/xiaoxiang_modern.png" width="170" /> | <img src="screenshots/interface_about.png" width="170" /> |
+
 ### Зачем и как это устроено (BMS наизнанку)
 
 Внутри одно проверенное ядро протокола: все **56 регистров EEPROM**, формулы контрольных сумм CRC16, коэффициенты пересчёта и последовательность записи через Factory Mode (`56 78` → `0xFA` → `28 28`) сняты напрямую с разобранного официального приложения.
@@ -85,6 +89,10 @@ flutter build apk --release
 Newer official XiaoXiang Electric builds hid most battery settings from the UI. That usually pushes people toward old modded APKs from forums (some of which mix up EEPROM register addresses) or rooted Android with an LSPosed module ([xiaoxiang-params-unlocker](https://github.com/ArgynSys/xiaoxiang-params-unlocker)).
 
 **OpenJBD** is an open-source (MIT) utility for JBD / XiaoXiang Smart BMS running on **Android, Linux, and Windows** from a single Flutter codebase, plus a terminal client (`openjbd-cli`). No accounts, cloud, dealer approval, or telemetry.
+
+| Overkill Solar | JK BMS | XiaoXiang 3.1 | XiaoXiang | Interface & About |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="screenshots/overkill.png" width="170" /> | <img src="screenshots/jk_bms.png" width="170" /> | <img src="screenshots/xiaoxiang_classic.png" width="170" /> | <img src="screenshots/xiaoxiang_modern.png" width="170" /> | <img src="screenshots/interface_about.png" width="170" /> |
 
 ### Inside-Out Architecture & 4 Switchable UIs
 

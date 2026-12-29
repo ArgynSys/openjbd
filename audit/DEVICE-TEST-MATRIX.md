@@ -17,7 +17,8 @@
 - **Lifecycle (background / resume):** Sending app to background (`KEYCODE_HOME`) and bringing it back to front preserves state with zero crashes or restarts.
 - **Overkill Solar tabs:** `HOME` (clean `"no connected BMS"` pill), `RAW` (disabled service and HEX buttons clearly legible on OLED black), `TOOLBOX` (transparent `leaf.png` with no white background box), `UI / ABOUT` (compact one-line skin cards, readable `Русский` / `English` / `简体中文` chips, concise `OpenJBD` block and `Protocol & EEPROM` panel).
 - **JK BMS:** Header displays `OpenJBD`, status banner shows `No BMS connected`, dual-ring gauge labels (`0` / `100`) clear the center pills cleanly.
-- **Android 17 BLE permission prompt:** Tapping Bluetooth in JK BMS triggers `com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity` for Nearby Devices (`BLUETOOTH_SCAN` / `BLUETOOTH_CONNECT`) without requiring GPS/Location permission (`usesPermissionFlags="neverForLocation"` verified).
+- **Android 17 BLE permissions & live scan:** Tapping Bluetooth in JK BMS triggers Nearby Devices (`BLUETOOTH_SCAN` / `BLUETOOTH_CONNECT`) without requesting GPS/Location (`usesPermissionFlags="neverForLocation"` verified). After granting permission, `BLUETOOTH_SCAN=true` and `BLUETOOTH_CONNECT=true`, live BLE scan discovers nearby devices in real time inside the open JK modal, sorts the JBD battery first, and exposes a working `Disconnect` row.
+- **Live read-only 16S telemetry (`SP17S005P17S40A`, SW `3.8`):** Verified live rendering across all 4 skins (`66.97 V`, `100%`, `16S`, `Δ 9–10 mV`, `Normal`, NTC temperatures). Confirmed `XiaoXiang` `Temperature Sensors` wrapped chips (`T1`, `T2`, `T3`) render with zero overflow.
 - **Logcat / crashes:** Zero `FATAL`, `AndroidRuntime`, `ANR`, or unhandled Flutter exceptions observed during the session.
 
 ### PARTIAL / Known Issues
@@ -27,5 +28,4 @@
 ### NOT TESTED
 - **Multi-device matrix (Android 8–16, non-Pixel OEM skins, compact/tablet displays):** Only one physical device (Pixel 7, Android 17) was connected during this audit.
 - **EEPROM writes, MOSFET toggling, `0x0A` service commands:** Explicitly excluded per non-destructive HIL safety policy.
-- **Live BLE scan & read after permission grant on `62959bc`:** Permission dialog verified; full live scan/connect on `62959bc` can be re-run interactively once the user grants Nearby Devices on the device. (BLE discovery & read-only 16S telemetry were previously verified on the same Pixel 7 and `SP17S005P17S40A` pack.)
 - **Windows / Linux physical hardware runtime checks:** Outside Android HIL scope (Linux release build & CI passed).
