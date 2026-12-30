@@ -2,11 +2,14 @@
 
 Notable user-facing changes are recorded here. Dates correspond to published GitHub releases unless marked otherwise.
 
-## v2.0.1 - Unreleased
+## v2.0.1 - 2026-12-30
 
-- Replaced extracted third-party runtime artwork and fonts with Flutter Material icons and original gradients; renamed the four visual presets without changing stored style identifiers.
-- Removed reference-application screenshots, comparison images, and stale OpenJBD screenshots that contained retired artwork.
-- Added a genuine OpenJBD Linux screenshot and documented historical asset provenance and release limitations.
+- Replaced extracted third-party runtime artwork and fonts with Flutter Material icons and original gradients; renamed the four visual presets (`Solar Night`, `Graphite`, `Classic Blue`, `Modern Light`) without changing stored style identifiers.
+- Removed reference-application screenshots, comparison images, and stale OpenJBD screenshots that contained retired artwork; added verified v2.0.1 Android and Linux screenshots.
+- Fixed Android v2.0.1 QA defects (#2, #3): Classic Blue drawer Back handling (`PopScope`), Russian theme chip truncation, partial localization on Modern Light/Graphite tabs and JSON dialog buttons, green `Normal` status banner, and visible inline error message on invalid JSON import.
+- Added last-BMS memory with auto-reconnect and safe Back navigation to Home (#4).
+- Fixed Linux release bundle executable permission (`chmod +x`) in CI (#5).
+- Enforced pinned Android release signing verification (`scripts/verify_apk_signature.py`). Users upgrading from the legacy debug-signed `v2.0.0` APK must uninstall `v2.0.0` once before installing `v2.0.1`.
 
 ## v2.0.0 - 2026-12-29
 

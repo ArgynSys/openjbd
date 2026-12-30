@@ -61,11 +61,13 @@ No separate community-reported model list is currently documented. Please report
 
 ### Downloads
 
-The current GitHub release is **v2.0.0**. Download the matching artifact from [Releases](https://github.com/ArgynSys/openjbd/releases/latest):
+The current GitHub release is **v2.0.1**. Download the matching artifact from [Releases](https://github.com/ArgynSys/openjbd/releases/latest):
 
 - [Android APK](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk)
 - [Linux archive](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz)
 - [Windows archive](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
+
+> **Upgrading from v2.0.0 on Android:** `v2.0.0` was signed with a temporary debug key before production signing was enabled. Uninstall `v2.0.0` once before installing `v2.0.1` (`v2.0.1` and future releases share the same pinned production certificate).
 
 ### Installation
 
@@ -112,7 +114,7 @@ For other targets, use `flutter build windows --release` or `flutter build apk -
 
 ### Contributing
 
-Bug fixes, documentation improvements, and carefully tested compatibility reports are welcome. Read [Contributing](CONTRIBUTING.md) before opening a pull request.
+Bug fixes, documentation improvements, and carefully tested compatibility reports are welcome. Read [Contributing](CONTRIBUTING.md) before opening a pull request and [Testing guide](TESTING.md) for the three-level test checklist.
 
 ### Bug reports and support
 
@@ -163,6 +165,8 @@ OpenJBD обменивается данными с устройствами, и�
 - [APK для Android](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Android.apk)
 - [Архив для Linux](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Linux.tar.gz)
 - [Архив для Windows](https://github.com/ArgynSys/openjbd/releases/latest/download/OpenJBD-Windows.zip)
+
+> **Обновление с v2.0.0 на Android:** сборка `v2.0.0` была подписана временным debug-ключом до настройки постоянной подписи. Удалите `v2.0.0` один раз перед установкой `v2.0.1` (начиная с `v2.0.1` используется единый постоянный сертификат).
 
 ### Темы оформления (визуальные пресеты)
 
@@ -218,7 +222,7 @@ flutter build linux --release
 
 ### Участие в проекте
 
-Приветствуются исправления ошибок, улучшения документации и проверенные отчёты о совместимости. Перед pull request прочитайте [руководство для участников](CONTRIBUTING.md).
+Приветствуются исправления ошибок, улучшения документации и проверенные отчёты о совместимости. Перед pull request прочитайте [руководство для участников](CONTRIBUTING.md), а чеклист проверки — в [TESTING.md](TESTING.md).
 
 ### Ошибки и поддержка
 

@@ -1,6 +1,8 @@
 # Installation
 
-OpenJBD v2.0.0 is available for Android, Linux, and Windows from the [latest GitHub release](https://github.com/ArgynSys/openjbd/releases/latest). OpenJBD connects to compatible JBD / XiaoXiang BMS devices over Bluetooth LE; it is not a JK BMS protocol client.
+OpenJBD v2.0.1 is available for Android, Linux, and Windows from the [latest GitHub release](https://github.com/ArgynSys/openjbd/releases/latest). OpenJBD connects to compatible JBD / XiaoXiang BMS devices over Bluetooth LE; it is not a JK BMS protocol client.
+
+> **Android upgrade note:** If you previously installed `v2.0.0`, uninstall it once before installing `v2.0.1`. `v2.0.0` was signed with a temporary debug key; `v2.0.1` and newer releases use the pinned production release keystore.
 
 ## Android APK
 
