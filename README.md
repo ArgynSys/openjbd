@@ -55,9 +55,14 @@ OpenJBD does not currently publish iOS or macOS builds. The bundled `openjbd-cli
 
 ### Hardware compatibility and testing
 
-OpenJBD communicates with JBD / XiaoXiang protocol devices. **Compatibility is not universal across all products sold as JBD-compatible.** The repository records read-only BLE telemetry testing with a 16-series `SP17S005P17S40A` BMS running firmware 3.8, using a Google Pixel 7 (Android 17) and Xiaomi Redmi S2 (Android 13). The documented hardware-in-the-loop run used build `62959bc`; it did not test EEPROM writes, MOSFET changes, or service commands. Other models and firmware versions are unverified unless noted in the [compatibility matrix](docs/COMPATIBILITY.md).
+OpenJBD communicates with JBD / XiaoXiang protocol devices. **Compatibility is not universal across all products sold as JBD-compatible.** Tested hardware recorded in the repository:
 
-No separate community-reported model list is currently documented. Please report additional models using the [hardware compatibility form](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml). The Graphite visual preset does not imply JK BMS protocol or hardware support.
+- **`SP17S005P17S40A` (16S, firmware `3.8`):** read-only BLE telemetry on Google Pixel 7 (Android 17) and Xiaomi Redmi S2 (Android 13); live telemetry, full EEPROM backup/read, and EEPROM write with readback verification (`pack_ovp_v`, `pack_ovp_rel_v`, `cell_ovp_mv`, `cell_ovp_rel_mv`, `full_chg_mv`) via Linux `openjbd-cli`.
+- **`SP17S005P17S50A` (17S, firmware `4.1`):** live telemetry, full EEPROM backup/read, and EEPROM write with readback verification of 13 voltage, temperature, and charge overcurrent parameters via Linux `openjbd-cli`.
+
+MOSFET switching (`0xFB`), `0x0A` service commands, and live desktop GUI BLE are not tested in the recorded runs. See the [hardware validation report](docs/HARDWARE-VALIDATION.md), [compatibility matrix](docs/COMPATIBILITY.md), [announcement](docs/ANNOUNCEMENT.md), and [community testing checklist](docs/COMMUNITY-TESTING.md).
+
+Please report additional models using the [hardware compatibility form](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml). The Graphite visual preset does not imply JK BMS protocol or hardware support.
 
 ### Downloads
 
@@ -154,9 +159,14 @@ OpenJBD — Bluetooth LE-клиент и монитор LiFePO4-батареи �
 
 ### Совместимость и тестирование оборудования
 
-OpenJBD обменивается данными с устройствами, использующими протокол JBD / XiaoXiang. **Совместимость не гарантируется для всех устройств, продаваемых как совместимые с JBD.** В репозитории описано read-only тестирование BLE-телеметрии на 16S BMS `SP17S005P17S40A` с прошивкой 3.8: Google Pixel 7 (Android 17) и Xiaomi Redmi S2 (Android 13). В документированном тесте использовалась сборка `62959bc`; запись EEPROM, переключение MOSFET и сервисные команды не проверялись. Другие модели и версии прошивок не подтверждены, если иное не указано в [матрице совместимости](docs/COMPATIBILITY.md).
+OpenJBD обменивается данными с устройствами, использующими протокол JBD / XiaoXiang. **Совместимость не гарантируется для всех устройств, продаваемых как совместимые с JBD.** Проверенное оборудование, зафиксированное в репозитории:
 
-Отдельный список моделей, подтверждённых сообществом, пока не ведётся. Сообщить о модели можно через [форму совместимости](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml). Тема «Графит» не означает поддержку протокола или устройств JK BMS.
+- **`SP17S005P17S40A` (16S, прошивка `3.8`):** read-only BLE-телеметрия на Google Pixel 7 (Android 17) и Xiaomi Redmi S2 (Android 13); телеметрия, полный бэкап/чтение EEPROM и запись с повторным чтением (readback) параметров `pack_ovp_v`, `pack_ovp_rel_v`, `cell_ovp_mv`, `cell_ovp_rel_mv`, `full_chg_mv` через Linux `openjbd-cli`.
+- **`SP17S005P17S50A` (17S, прошивка `4.1`):** телеметрия, полный бэкап/чтение EEPROM и запись с readback-проверкой 13 параметров напряжений, температур и тока защиты заряда через Linux `openjbd-cli`.
+
+Переключение MOSFET (`0xFB`), сервисные команды `0x0A` и живое BLE-подключение в десктопном GUI в документированных прогонах не тестировались. Подробности: [отчёт по проверке на железе](docs/HARDWARE-VALIDATION.md), [матрица совместимости](docs/COMPATIBILITY.md), [анонс](docs/ANNOUNCEMENT.md) и [чеклист для сообщества](docs/COMMUNITY-TESTING.md).
+
+Сообщить о другой модели можно через [форму совместимости](https://github.com/ArgynSys/openjbd/issues/new?template=hardware_compatibility.yml). Тема «Графит» не означает поддержку протокола или устройств JK BMS.
 
 ### Загрузка
 
