@@ -8,6 +8,8 @@ OpenJBD is a JBD / XiaoXiang Smart BMS client that communicates over Bluetooth L
 | --- | --- | --- | --- |
 | JBD / XiaoXiang `SP17S005P17S40A`, 16-series pack | SW 3.8 | Google Pixel 7, Android 17 (API 37) | Live BLE telemetry and UI checks |
 | JBD / XiaoXiang `SP17S005P17S40A`, 16-series pack | SW 3.8 | Xiaomi Redmi S2, Android 13 (API 33) | Live BLE telemetry, scan/connect, and UI checks |
+| JBD / XiaoXiang `SP17S005P17S40A`, 16-series pack | SW 3.8 | Linux (`openjbd-cli`, `bleak`) | Live BLE telemetry, full EEPROM backup/read, and EEPROM write + readback verification (`pack_ovp_v`, `pack_ovp_rel_v`, `cell_ovp_mv`, `cell_ovp_rel_mv`, `full_chg_mv`) |
+| JBD / XiaoXiang `SP17S005P17S50A`, 17-series pack | SW 4.1 | Linux (`openjbd-cli`, `bleak`) | Live BLE telemetry, full EEPROM backup/read, and EEPROM write + readback verification (`pack_ovp_v`, `pack_ovp_rel_v`, `cell_ovp_mv`, `cell_ovp_rel_mv`, `chg_lt_c`, `chg_lt_rel_c`, `chg_ot_c`, `chg_ot_rel_c`, `dsg_ot_c`, `dsg_ot_rel_c`, `dsg_lt_c`, `dsg_lt_rel_c`, `chg_oc_a`) |
 
 The repository's [device test matrix](../audit/DEVICE-TEST-MATRIX.md) records these non-destructive tests against build `62959bc`. EEPROM writes, MOSFET toggling, and service commands were explicitly excluded. The matrix does not establish that those operations are safe or compatible.
 
